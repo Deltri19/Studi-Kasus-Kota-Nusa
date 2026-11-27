@@ -1,0 +1,3156 @@
+<!DOCTYPE html>
+<html lang="id" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjI2Mjc3MTE5ODc2MzQxODgzNyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzVjNTMxNGY2NWEzZWQ2NzBfbnVzYS1rb3RhLXhyLmh0bWwtOTAxIn0sImV4cCI6MTc5NTc5MDI0NSwiaWF0IjoxNzk1Nzg2NjQ1LCJhbGciOiJSUzI1NiJ9.IFhodpuluwMjWOJW9J0wrrbz7n1MQ5Sja1d7rTMZWgpqch3UlN0v4lTCZPltCd6E7hmZ7tCLBpFUS-ldPtesxsFi4R6_BnOn1dCV_Wxr3d3xC3gJ-ed9aVKYFkN-FrlMtTl2HCgW7_1Mb8XTwYuzDCyvZ2-IxNFSpuFERPE71FdEZbWoPGyalATGRt0kL4ln3zwwFoiy24noVDJCfGcHNWgu6IjLukNKaB-MAOUF2qLQ3QBLNtu-TkjoNGLup406-PXs9N8pWXZ7L-4YC1Y_xscEXfLM5S7m1sYEuA0ugJjawWfx3d-zopIAYyvypiiqEJAEKf2f4zjY90ftQSbKHQ","c_5c5314f65a3ed670_nusa-kota-xr.html-901")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NUSA-KOTA XR: Studio Perancangan Kota Berbasis Kearifan Lokal Nusantara</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans untuk tipografi arsitektural modern -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            nusa: {
+              gold: '#D97706',
+              amber: '#F59E0B',
+              emerald: '#10B981',
+              teal: '#0D9488',
+              slate: '#0F172A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Three.js r128 via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+
+  <style>
+    /* Gaya Kustom Studio Arsitektur & Glassmorphism */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #090d16;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+    }
+
+    /* Video latar belakang kamera AR langsung */
+    #ar-webcam-feed {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      display: none;
+    }
+
+    /* Kanvas Utama Three.js */
+    #three-canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Efek Kaca Studio (Glassmorphism) */
+    .studio-glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+    }
+
+    .studio-glass-light {
+      background: rgba(30, 41, 59, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Kustomisasi Range Slider */
+    input[type="range"].nusa-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].nusa-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].nusa-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    input[type="range"].slider-emerald::-webkit-slider-thumb { background: #10b981; }
+    input[type="range"].slider-sky::-webkit-slider-thumb { background: #38bdf8; }
+    input[type="range"].slider-rose::-webkit-slider-thumb { background: #f43f5e; }
+
+    /* Scrollbar halus untuk panel */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+
+    /* Animasi Reticle AR */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      50% { transform: scale(1.04); opacity: 0.45; }
+      100% { transform: scale(0.95); opacity: 0.85; }
+    }
+    .ar-reticle-badge {
+      animation: pulse-ring 2.6s infinite ease-in-out;
+    }
+
+    /* Animasi Loading Titik AI */
+    @keyframes bounce-dot {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+    .ai-dot {
+      animation: bounce-dot 1.4s infinite ease-in-out both;
+    }
+    .ai-dot:nth-child(1) { animation-delay: -0.32s; }
+    .ai-dot:nth-child(2) { animation-delay: -0.16s; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.bottom-2\.5{bottom:0.625rem}.bottom-28{bottom:7rem}.left-0{left:0px}.left-1\/2{left:50%}.left-2\.5{left:0.625rem}.right-0{right:0px}.right-2\.5{right:0.625rem}.top-0{top:0px}.top-20{top:5rem}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1\.5{margin-bottom:0.375rem}.ml-2{margin-left:0.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-\[290px\]{max-height:290px}.max-h-\[calc\(100vh-11\.5rem\)\]{max-height:calc(100vh - 11.5rem)}.min-h-0{min-height:0px}.min-h-\[170px\]{min-height:170px}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-20{width:5rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[calc\(100vw-1\.25rem\)\]{width:calc(100vw - 1.25rem)}.max-w-\[1600px\]{max-width:1600px}.max-w-\[920px\]{max-width:920px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-2{--tw-translate-y:-0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.list-disc{list-style-type:disc}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-b-2xl{border-bottom-right-radius:1rem;border-bottom-left-radius:1rem}.rounded-tl-sm{border-top-left-radius:0.125rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-emerald-400\/40{border-color:rgb(52 211 153 / 0.4)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-rose-500\/30{border-color:rgb(244 63 94 / 0.3)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.border-sky-400\/40{border-color:rgb(56 189 248 / 0.4)}.border-sky-500\/30{border-color:rgb(14 165 233 / 0.3)}.border-sky-500\/40{border-color:rgb(14 165 233 / 0.4)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/10{background-color:rgb(245 158 11 / 0.1)}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-rose-500\/15{background-color:rgb(244 63 94 / 0.15)}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-sky-500\/15{background-color:rgb(14 165 233 / 0.15)}.bg-sky-500\/30{background-color:rgb(14 165 233 / 0.3)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-950\/30{background-color:rgb(2 6 23 / 0.3)}.bg-slate-950\/40{background-color:rgb(2 6 23 / 0.4)}.bg-slate-950\/50{background-color:rgb(2 6 23 / 0.5)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.bg-gradient-to-tr{background-image:linear-gradient(to top right, var(--tw-gradient-stops))}.from-amber-500{--tw-gradient-from:#f59e0b var(--tw-gradient-from-position);--tw-gradient-to:rgb(245 158 11 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-orange-600{--tw-gradient-to:rgb(234 88 12 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #ea580c var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-600{--tw-gradient-to:#059669 var(--tw-gradient-to-position)}.to-teal-500{--tw-gradient-to:#14b8a6 var(--tw-gradient-to-position)}.to-teal-600{--tw-gradient-to:#0d9488 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pl-4{padding-left:1rem}.pt-1{padding-top:0.25rem}.text-left{text-align:left}.font-display{font-family:Plus Jakarta Sans, sans-serif}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-emerald-500\/25:hover{background-color:rgb(16 185 129 / 0.25)}.hover\:bg-emerald-500\/30:hover{background-color:rgb(16 185 129 / 0.3)}.hover\:bg-rose-500\/25:hover{background-color:rgb(244 63 94 / 0.25)}.hover\:bg-rose-500\/30:hover{background-color:rgb(244 63 94 / 0.3)}.hover\:bg-sky-500\/25:hover{background-color:rgb(14 165 233 / 0.25)}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:from-emerald-500:hover{--tw-gradient-from:#10b981 var(--tw-gradient-from-position);--tw-gradient-to:rgb(16 185 129 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-teal-500:hover{--tw-gradient-to:#14b8a6 var(--tw-gradient-to-position)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-amber-400\/60:focus{border-color:rgb(251 191 36 / 0.6)}.active\:bg-sky-500\/40:active{background-color:rgb(14 165 233 / 0.4)}.active\:bg-sky-500\/60:active{background-color:rgb(14 165 233 / 0.6)}@media (min-width: 640px){.sm\:bottom-3\.5{bottom:0.875rem}.sm\:left-3\.5{left:0.875rem}.sm\:right-3\.5{right:0.875rem}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:w-\[350px\]{width:350px}.sm\:w-\[370px\]{width:370px}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:gap-2{gap:0.5rem}.sm\:gap-4{gap:1rem}.sm\:p-3\.5{padding:0.875rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:py-3{padding-top:0.75rem;padding-bottom:0.75rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:inline-flex{display:inline-flex}}@media (min-width: 1024px){.lg\:inline{display:inline}}</style></head>
+<body class="text-slate-100 antialiased">
+
+  <!-- =====================================================================
+       1. ELEMEN LATAR BELAKANG WEBCAM AR & KANVAS 3D THREE.JS
+       ===================================================================== -->
+  <video id="ar-webcam-feed" autoplay="" playsinline="" muted=""></video>
+  <div id="three-canvas-container"><canvas width="1185" height="1035" style="display: block; width: 948px; height: 828px;"></canvas></div>
+
+  <!-- =====================================================================
+       2. TOP NAVIGATION BAR (IDENTITAS, MODE XR, AUDIO, EKSPOR)
+       ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-30 p-2.5 sm:p-3.5 pointer-events-none">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- Brand Title & Mata Kuliah Badge -->
+      <div class="studio-glass rounded-2xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 via-orange-600 to-emerald-600 flex items-center justify-center shadow-lg shrink-0">
+          <!-- Ikon SVG Catus Patha / Paviliun Nusantara -->
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6M12 4V2"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-sm sm:text-base tracking-tight text-white">NUSA-KOTA XR</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Perancangan Kota
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Studio Tri Hita Karana &amp; Catus Patha • AR / VR / GenAI</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (Studio 3D | Mode AR Kamera | Mode VR 1.6m) -->
+      <div class="studio-glass rounded-2xl p-1 flex items-center gap-1 pointer-events-auto">
+        <button id="btn-mode-studio" onclick="switchXRMode('studio')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-amber-500 text-slate-950 shadow">
+          Studio 3D
+        </button>
+        <button id="btn-mode-ar" onclick="switchXRMode('ar')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/10 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Mode AR
+        </button>
+        <button id="btn-mode-vr" onclick="switchXRMode('vr')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/10 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          Mode VR (1.6m)
+        </button>
+      </div>
+
+      <!-- Action Utilities (Audio Spasial, Salin Laporan, Unduh GitHub Pages) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+        <!-- Toggle Audio Spasial -->
+        <button id="btn-audio-toggle" onclick="toggleSpatialAudio()" title="Aktifkan Suara Lingkungan Kota (Web Audio API)" class="studio-glass hover:bg-white/10 rounded-xl px-3 py-2 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+          <svg id="icon-audio-off" class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
+          </svg>
+          <svg id="icon-audio-on" class="w-4 h-4 text-emerald-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+          </svg>
+          <span class="hidden lg:inline">Audio Spasial</span>
+        </button>
+
+        <!-- Salin Data Analisis untuk Laporan PDF -->
+        <button onclick="copyDesignReportToClipboard()" title="Salin metrik evaluasi untuk ditempel ke Laporan PDF" class="studio-glass hover:bg-white/10 rounded-xl px-3 py-2 text-xs font-medium text-amber-300 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+          </svg>
+          <span class="hidden sm:inline">Salin Data Laporan</span>
+        </button>
+
+        <!-- Unduh File HTML Siap GitHub Pages -->
+        <button onclick="downloadStandaloneHTML()" title="Unduh file HTML mandiri siap upload ke GitHub Pages" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl px-3 py-2 text-xs font-semibold shadow-lg flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+          </svg>
+          <span class="hidden md:inline">Unduh HTML (GitHub)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       3. BANNER KONTEKS MODE AR & KONTROL JALAN KAKI MODE VR (1.6M)
+       ===================================================================== -->
+  <!-- Overlay Status Mode AR -->
+  <div id="ar-hud-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-20 hidden pointer-events-auto">
+    <div class="studio-glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 border border-emerald-500/40">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 ar-reticle-badge"></span>
+        <span id="ar-status-text" class="text-xs font-semibold text-emerald-300">AR Table-Top Aktif • Skala Maket 1:500</span>
+      </div>
+      <button id="btn-ar-camera" onclick="toggleARWebcam()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-semibold text-emerald-200 transition">
+        Aktifkan Kamera Langsung
+      </button>
+      <div class="flex items-center gap-1.5 text-[11px] text-slate-300">
+        <span>Skala:</span>
+        <input type="range" id="slider-ar-scale" min="0.5" max="1.6" step="0.05" value="1.0" oninput="updateARScale(this.value)" class="w-20 nusa-slider slider-emerald">
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Kontrol Pejalan Kaki Mode VR (1.6m) -->
+  <div id="vr-hud-controls" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-20 hidden pointer-events-auto">
+    <div class="studio-glass rounded-2xl p-3 flex flex-col items-center gap-2 border border-sky-500/40">
+      <div class="flex items-center gap-2 text-[11px] text-sky-300 font-medium">
+        <span>👁️ Perspektif Pejalan Kaki (Tinggi Mata 1.60m) • WASD / Panah / Tombol Sentuh</span>
+        <button id="btn-webxr-headset" onclick="enterNativeWebXR()" class="hidden px-2 py-0.5 rounded bg-sky-500 text-slate-950 font-bold text-[10px]">
+          Headset VR
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onpointerdown="setVRMove('left', true)" onpointerup="setVRMove('left', false)" onpointerleave="setVRMove('left', false)" class="w-11 h-11 rounded-xl bg-white/10 active:bg-sky-500/40 flex items-center justify-center text-white font-bold">◀</button>
+        <button onpointerdown="setVRMove('forward', true)" onpointerup="setVRMove('forward', false)" onpointerleave="setVRMove('forward', false)" class="w-11 h-11 rounded-xl bg-sky-500/30 active:bg-sky-500/60 border border-sky-400/40 flex items-center justify-center text-white font-bold">▲</button>
+        <button onpointerdown="setVRMove('backward', true)" onpointerup="setVRMove('backward', false)" onpointerleave="setVRMove('backward', false)" class="w-11 h-11 rounded-xl bg-white/10 active:bg-sky-500/40 flex items-center justify-center text-white font-bold">▼</button>
+        <button onpointerdown="setVRMove('right', true)" onpointerup="setVRMove('right', false)" onpointerleave="setVRMove('right', false)" class="w-11 h-11 rounded-xl bg-white/10 active:bg-sky-500/40 flex items-center justify-center text-white font-bold">▶</button>
+        <button onclick="switchXRMode('studio')" class="ml-2 px-3 h-11 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-semibold text-rose-200">
+          Keluar VR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. PANEL KIRI: KONTROL SPASIAL TRI HITA KARANA & MISI PEDAGOGIS (C4/C5)
+       ===================================================================== -->
+  <aside id="left-studio-panel" class="fixed top-20 left-2.5 sm:left-3.5 z-20 w-[calc(100vw-1.25rem)] sm:w-[350px] max-h-[calc(100vh-11.5rem)] flex flex-col studio-glass rounded-2xl transition-all duration-300">
+    
+    <!-- Header Tab & Toggle Minimize -->
+    <div class="p-2.5 border-b border-white/10 flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1 flex-1 bg-slate-950/50 p-1 rounded-xl">
+        <button id="tab-btn-controls" onclick="switchLeftTab('controls')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
+          Poros Ruang
+        </button>
+        <button id="tab-btn-missions" onclick="switchLeftTab('missions')" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5">
+          <span>Misi C4–C5</span>
+          <span id="mission-badge-count" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300">0/3</span>
+        </button>
+      </div>
+      <button onclick="togglePanelMinimize('left')" title="Sembunyikan/Tampilkan Panel" class="p-2 rounded-xl hover:bg-white/10 text-slate-300">
+        <svg id="left-panel-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Konten Panel Kiri (Scrollable) -->
+    <div id="left-panel-body" class="p-3.5 overflow-y-auto custom-scroll space-y-4">
+      
+      <!-- TAB 1: PARAMETER TATA RUANG TRI HITA KARANA -->
+      <div id="left-tab-controls" class="space-y-4">
+        
+        <!-- Preset Studi Kasus Perkotaan -->
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Skenario Studi Kasus Kota
+          </label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="preset-problem" onclick="applyPreset('problem')" class="p-2 rounded-xl text-left border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 transition">
+              <div class="text-[11px] font-bold text-rose-300">1. Eksisting</div>
+              <div class="text-[10px] text-slate-300 leading-tight mt-0.5">UHI &amp; Macet</div>
+            </button>
+            <button id="preset-commercial" onclick="applyPreset('commercial')" class="p-2 rounded-xl text-left border border-white/10 bg-white/5 hover:bg-white/10 transition">
+              <div class="text-[11px] font-bold text-amber-300">2. Komersial</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">Krisis Publik</div>
+            </button>
+            <button id="preset-harmony" onclick="applyPreset('harmony')" class="p-2 rounded-xl text-left border border-white/10 bg-white/5 hover:bg-white/10 transition">
+              <div class="text-[11px] font-bold text-emerald-300">3. Harmoni</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">Ideal Nusantara</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Poros Kearifan Lokal: Tri Hita Karana & Catus Patha -->
+        <div class="space-y-3 pt-1 border-t border-white/10">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Mekanik Tri Hita Karana</span>
+            <span class="text-[10px] text-slate-400">Ubah Geometri 3D</span>
+          </div>
+
+          <!-- Slider 1: Parahyangan -->
+          <div class="studio-glass-light rounded-xl p-2.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label for="slider-parahyangan" class="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+                <span>🏛️ Parahyangan</span>
+                <span class="text-[10px] font-normal text-slate-400">(Poros Visual)</span>
+              </label>
+              <span id="val-parahyangan" class="text-xs font-bold text-amber-300">25%</span>
+            </div>
+            <input type="range" id="slider-parahyangan" min="0" max="100" value="25" oninput="handleParamChange()" class="nusa-slider">
+            <p class="text-[10px] text-slate-400 leading-snug">Preservasi koridor pandang <i>Catus Patha</i> ke Pendopo Agung &amp; pelataran kontemplasi.</p>
+          </div>
+
+          <!-- Slider 2: Pawongan -->
+          <div class="studio-glass-light rounded-xl p-2.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label for="slider-pawongan" class="text-xs font-semibold text-sky-200 flex items-center gap-1.5">
+                <span>🤝 Pawongan</span>
+                <span class="text-[10px] font-normal text-slate-400">(Poros Sosial)</span>
+              </label>
+              <span id="val-pawongan" class="text-xs font-bold text-sky-300">20%</span>
+            </div>
+            <input type="range" id="slider-pawongan" min="0" max="100" value="20" oninput="handleParamChange()" class="nusa-slider slider-sky">
+            <p class="text-[10px] text-slate-400 leading-snug">Lebar trotoar pejalan kaki, serambi teduh (<i>arcade</i>), &amp; ruang komunal Alun-Alun.</p>
+          </div>
+
+          <!-- Slider 3: Palemahan -->
+          <div class="studio-glass-light rounded-xl p-2.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label for="slider-palemahan" class="text-xs font-semibold text-emerald-200 flex items-center gap-1.5">
+                <span>🌿 Palemahan</span>
+                <span class="text-[10px] font-normal text-slate-400">(Ekologi &amp; Air)</span>
+              </label>
+              <span id="val-palemahan" class="text-xs font-bold text-emerald-300">15%</span>
+            </div>
+            <input type="range" id="slider-palemahan" min="0" max="100" value="15" oninput="handleParamChange()" class="nusa-slider slider-emerald">
+            <p class="text-[10px] text-slate-400 leading-snug">Kanopi pohon peneduh, kanal retensi <i>Subak</i> kota, &amp; koridor angin (GSB).</p>
+          </div>
+
+          <!-- Slider 4: Intensitas Bangunan (KLB/KDB) -->
+          <div class="studio-glass-light rounded-xl p-2.5 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label for="slider-density" class="text-xs font-semibold text-rose-200 flex items-center gap-1.5">
+                <span>🏙️ Intensitas KLB</span>
+                <span class="text-[10px] font-normal text-slate-400">(Massa Beton)</span>
+              </label>
+              <span id="val-density" class="text-xs font-bold text-rose-300">85%</span>
+            </div>
+            <input type="range" id="slider-density" min="15" max="100" value="85" oninput="handleParamChange()" class="nusa-slider slider-rose">
+            <p class="text-[10px] text-slate-400 leading-snug">Tinggi menara komersial &amp; kepadatan lantai bangunan (memengaruhi rasio <i>H/W</i>).</p>
+          </div>
+        </div>
+
+        <!-- Simulasi Waktu & Iklim Tropis -->
+        <div class="pt-1 border-t border-white/10">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+            Simulasi Waktu &amp; Iklim Tropis
+          </label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="weather-morning" onclick="setWeatherCondition('morning')" class="py-1.5 px-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center gap-1.5">
+              <span>🌅</span> Pagi (08:00)
+            </button>
+            <button id="weather-noon" onclick="setWeatherCondition('noon')" class="py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-amber-500/20 border border-amber-500/40 text-amber-200 flex items-center gap-1.5">
+              <span>☀️</span> Siang (35°C)
+            </button>
+            <button id="weather-dusk" onclick="setWeatherCondition('dusk')" class="py-1.5 px-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center gap-1.5">
+              <span>🌇</span> Sore (16:30)
+            </button>
+            <button id="weather-monsoon" onclick="setWeatherCondition('monsoon')" class="py-1.5 px-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center gap-1.5">
+              <span>🌧️</span> Hujan Monsun
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MISI PEMBELAJARAN INTERAKTIF (AKTIVITAS KOGNITIF C4 & C5) -->
+      <div id="left-tab-missions" class="hidden space-y-3">
+        <div class="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3">
+          <h3 class="text-xs font-bold text-amber-300">Capaian Pembelajaran (CPMK)</h3>
+          <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+            Mahasiswa mampu <strong>menganalisis (C4)</strong> patologi ruang kota tropis dan <strong>mensintesis (C5)</strong> intervensi tata ruang berbasis kearifan lokal <i>Tri Hita Karana</i>.
+          </p>
+        </div>
+
+        <!-- Misi 1: Analisis C4 -->
+        <div id="mission-card-1" class="studio-glass-light rounded-xl p-3 border-l-4 border-slate-600 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-sky-300">TAHAP 1 • ANALISIS (C4)</span>
+            <span id="mission-status-1" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Belum Selesai</span>
+          </div>
+          <p class="text-xs font-semibold text-white">Diagnosis Patologi Kota Eksisting</p>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Uji skenario <b>1. Eksisting</b> pada kondisi <b>Hujan Monsun</b> atau <b>Siang (35°C)</b>, lalu klik tombol <i>"🔍 Diagnosis Masalah (C4)"</i> pada panel Arsitek AI untuk mengidentifikasi penyebab <i>Urban Heat Island</i> dan banjir.
+          </p>
+        </div>
+
+        <!-- Misi 2: Sintesis C5 -->
+        <div id="mission-card-2" class="studio-glass-light rounded-xl p-3 border-l-4 border-slate-600 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-emerald-300">TAHAP 2 • SINTESIS (C5)</span>
+            <span id="mission-status-2" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Belum Selesai</span>
+          </div>
+          <p class="text-xs font-semibold text-white">Rekayasa Harmoni Tri Hita Karana</p>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Modifikasi secara mandiri poros <b>Parahyangan, Pawongan, Palemahan, &amp; KLB</b> hingga mencapai:
+            <br>• Indeks Harmoni <b>≥ 80%</b>
+            <br>• Penurunan Suhu Mikro <b>ΔT ≤ -2.0°C</b>
+          </p>
+        </div>
+
+        <!-- Misi 3: Evaluasi Skala Manusia VR/AR -->
+        <div id="mission-card-3" class="studio-glass-light rounded-xl p-3 border-l-4 border-slate-600 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-amber-300">TAHAP 3 • EVALUASI SPASIAL</span>
+            <span id="mission-status-3" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Belum Selesai</span>
+          </div>
+          <p class="text-xs font-semibold text-white">Uji Pengalaman Skala Manusia (1.6m)</p>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Masuk ke <b>Mode VR (1.6m)</b> untuk berjalan menyusuri serambi dan koridor kota hasil rancangan Anda, lalu minta evaluasi akhir dari <b>Arsitek AI Nusantara</b>.
+          </p>
+        </div>
+
+        <!-- Ringkasan Teori Referensi -->
+        <div class="studio-glass-light rounded-xl p-3 space-y-1.5">
+          <div class="text-[11px] font-bold text-slate-200">📚 Landasan Teori Perancangan Kota</div>
+          <ul class="text-[10px] text-slate-400 space-y-1 list-disc pl-4">
+            <li><b>Catus Patha &amp; Tri Hita Karana:</b> Keseimbangan sumbu sakral-budaya, interaksi sosial, dan ekologi tropis.</li>
+            <li><b>Jan Gehl (Cities for People):</b> Skala mata 1.6m, <i>soft edges</i> (serambi aktif), dan kenyamanan berjalan kaki.</li>
+            <li><b>Kevin Lynch &amp; Gordon Cullen:</b> <i>Paths, Edges, Landmarks</i>, dan pengalaman visual berurutan (<i>serial vision</i>).</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       5. PANEL KANAN: GENERATIVE AI URBAN CRITIC ("ARSITEK AI NUSANTARA")
+       ===================================================================== -->
+  <aside id="right-ai-panel" class="fixed top-20 right-2.5 sm:right-3.5 z-20 w-[calc(100vw-1.25rem)] sm:w-[370px] max-h-[calc(100vh-11.5rem)] flex flex-col studio-glass rounded-2xl transition-all duration-300">
+    
+    <!-- Header Arsitek AI -->
+    <div class="p-3 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-teal-500 flex items-center justify-center text-slate-950 font-bold text-xs shadow">
+          AI
+        </div>
+        <div>
+          <h2 class="text-xs font-bold text-white flex items-center gap-1.5">
+            Arsitek AI Nusantara
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </h2>
+          <p class="text-[10px] text-slate-400">Kritikus Studio &amp; Co-Designer (Gemini)</p>
+        </div>
+      </div>
+      <button onclick="togglePanelMinimize('right')" title="Sembunyikan/Tampilkan Panel AI" class="p-2 rounded-xl hover:bg-white/10 text-slate-300">
+        <svg id="right-panel-chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body Panel AI -->
+    <div id="right-panel-body" class="flex flex-col flex-1 min-h-0">
+      
+      <!-- Tombol Prompt Cepat (Pedagogis C4 & C5) -->
+      <div class="p-2.5 border-b border-white/10 flex flex-wrap gap-1.5 bg-slate-950/30">
+        <button onclick="triggerQuickAIPrompt('diagnosis')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-[11px] font-medium text-rose-200 transition">
+          🔍 Diagnosis Masalah (C4)
+        </button>
+        <button onclick="triggerQuickAIPrompt('thk')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-[11px] font-medium text-amber-200 transition">
+          🏛️ Kritik Tri Hita Karana
+        </button>
+        <button onclick="triggerQuickAIPrompt('synthesis')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-[11px] font-medium text-emerald-200 transition">
+          🌱 Rekomendasi Sintesis (C5)
+        </button>
+        <button onclick="triggerQuickAIPrompt('quiz')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-[11px] font-medium text-sky-200 transition">
+          ❓ Pertanyaan Reflektif
+        </button>
+      </div>
+
+      <!-- Area Percakapan AI -->
+      <div id="ai-chat-messages" class="p-3 overflow-y-auto custom-scroll space-y-3 flex-1 min-h-[170px] max-h-[290px]">
+        <div class="studio-glass-light rounded-2xl rounded-tl-sm p-3 text-xs text-slate-200 leading-relaxed space-y-1.5">
+          <div class="text-[10px] font-bold text-amber-300 uppercase tracking-wider">Selamat Datang di Studio</div>
+          <p>
+            Saya memantau geometri kawasan kota 3D Anda secara real-time. Saat ini kawasan berada pada kondisi <b>Eksisting Bermasalah</b> dengan tekanan panas perkotaan tinggi dan koridor budaya yang tertutup menara komersial.
+          </p>
+          <p class="text-slate-300">
+            Silakan ubah parameter <b>Tri Hita Karana</b> di panel kiri atau klik tombol analisis cepat di atas untuk berdiskusi!
+          </p>
+        </div>
+      </div>
+
+      <!-- Form Input Chat Mahasiswa -->
+      <form onsubmit="handleAIChatSubmit(event)" class="p-2.5 border-t border-white/10 flex items-center gap-2 bg-slate-950/40 rounded-b-2xl">
+        <input type="text" id="ai-user-input" placeholder="Tanya alasan perancangan atau uji argumen..." class="flex-1 bg-white/5 border border-white/10 focus:border-amber-400/60 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 outline-none">
+        <button type="submit" id="btn-ai-send" class="p-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       6. BOTTOM HUD: METRIK KINERJA PERANCANGAN KOTA REAL-TIME
+       ===================================================================== -->
+  <footer class="fixed bottom-2.5 sm:bottom-3.5 left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-1.25rem)] max-w-[920px] pointer-events-none">
+    <div class="studio-glass rounded-2xl p-2.5 sm:px-5 sm:py-3 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 pointer-events-auto">
+      
+      <!-- Metrik 1: Indeks Harmoni Tri Hita Karana -->
+      <div class="flex items-center gap-2.5">
+        <div id="metric-harmony-ring" class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center font-display font-extrabold text-xs text-rose-300 shrink-0">23%</div>
+        <div>
+          <div class="text-[10px] text-slate-400 font-medium">Harmoni THK</div>
+          <div id="metric-harmony-label" class="text-xs font-bold text-rose-300">Kritis / Tidak Seimbang</div>
+        </div>
+      </div>
+
+      <!-- Metrik 2: Perubahan Suhu Mikro (ΔT) -->
+      <div class="flex items-center gap-2.5">
+        <div id="metric-temp-badge" class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center font-display font-extrabold text-xs text-rose-300 shrink-0">+3.2°</div>
+        <div>
+          <div class="text-[10px] text-slate-400 font-medium">Suhu Mikro (ΔT)</div>
+          <div id="metric-temp-label" class="text-xs font-bold text-rose-300">Urban Heat Island</div>
+        </div>
+      </div>
+
+      <!-- Metrik 3: Rasio Enclosure (H/W) -->
+      <div class="flex items-center gap-2.5">
+        <div id="metric-hw-badge" class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-display font-extrabold text-xs text-amber-300 shrink-0">2.04</div>
+        <div>
+          <div class="text-[10px] text-slate-400 font-medium">Rasio Enclosure H/W</div>
+          <div id="metric-hw-label" class="text-xs font-bold text-amber-300">Ngarai Beton Sempit</div>
+        </div>
+      </div>
+
+      <!-- Metrik 4: Indeks Walkability & Retensi Air -->
+      <div class="flex items-center gap-2.5">
+        <div id="metric-walk-badge" class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center font-display font-extrabold text-xs text-rose-300 shrink-0">10%</div>
+        <div>
+          <div class="text-[10px] text-slate-400 font-medium">Walkability &amp; Subak</div>
+          <div id="metric-walk-label" class="text-xs font-bold text-rose-300">Kurang Ramah Pejalan</div>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       7. TOAST NOTIFICATION (PENGGANTI ALERT() YANG AMAN & ELEGAN)
+       ===================================================================== -->
+  <div id="studio-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div class="studio-glass rounded-xl px-4 py-2.5 border border-emerald-400/40 shadow-2xl flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="studio-toast-text" class="text-xs font-semibold text-white">Notifikasi Studio</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       8. LOGIKA UTAMA: THREE.JS 3D/AR/VR, FISIKA IKlim MIKRO, AUDIO, & GEMINI AI
+       ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * BAGIAN A: STATE & MODEL DATA SPASIAL PERANCANGAN KOTA
+     * =========================================================================
+     */
+    const cityState = {
+      parahyangan: 25, // 0 - 100: Konservasi poros visual Catus Patha & Pendopo Budaya
+      pawongan: 20,    // 0 - 100: Lebar pedestrian, arcade teduh, & Alun-Alun interaksi sosial
+      palemahan: 15,   // 0 - 100: Kanopi pohon tropis, kanal retensi Subak, & koridor angin (GSB)
+      density: 85,     // 15 - 100: Intensitas bangunan & ketinggian blok komersial (KLB)
+      weather: 'noon', // 'morning' | 'noon' | 'dusk' | 'monsoon'
+      xrMode: 'studio',// 'studio' | 'ar' | 'vr'
+      arCameraActive: false,
+      arScale: 1.0,
+      audioEnabled: false,
+      missions: {
+        m1_diagnosis: false,
+        m2_synthesis: false,
+        m3_vr_eval: false
+      }
+    };
+
+    // Variabel global Three.js
+    let scene, camera, renderer, clock;
+    let worldRootGroup, studioBaseGroup, roadGroup, parahyanganGroup, buildingsGroup, palemahanGroup, citizensGroup, atmosphereGroup;
+    let dirLight, hemiLight, ambientLight;
+    let rainParticles, windParticles;
+    let waterMeshes = [];
+    let lanternLights = [];
+    let citizensList = [];
+
+    // Kontrol Kamera Orbit (Studio & AR)
+    const orbitState = {
+      theta: Math.PI * 0.24,
+      phi: Math.PI * 0.31,
+      radius: 38,
+      target: new THREE.Vector3(0, 1.5, 0),
+      isDragging: false,
+      prevX: 0,
+      prevY: 0
+    };
+
+    // Kontrol Kamera Pejalan Kaki VR (Tinggi mata 1.6m)
+    const vrWalkState = {
+      pos: new THREE.Vector3(0, 1.6, 13),
+      yaw: 0,
+      pitch: 0.04,
+      move: { forward: false, backward: false, left: false, right: false },
+      stepPhase: 0
+    };
+
+    // Variabel Web Audio API Procedural Soundscape
+    let audioCtx = null;
+    let trafficGain = null;
+    let natureGain = null;
+    let waterFilter = null;
+    let chimeInterval = null;
+
+    /**
+     * =========================================================================
+     * BAGIAN B: TEKSTUR PROSEDURAL (KANVAS 2D -> THREE.CANVASTEXTURE)
+     * Menghindari URL eksternal agar 100% mandiri & bebas CORS di GitHub Pages
+     * =========================================================================
+     */
+    function createProceduralTextures() {
+      // 1. Tekstur Paving Batu Nusantara & Koridor Pedestrian
+      const pavingCanvas = document.createElement('canvas');
+      pavingCanvas.width = 256;
+      pavingCanvas.height = 256;
+      const pCtx = pavingCanvas.getContext('2d');
+      pCtx.fillStyle = '#57534e';
+      pCtx.fillRect(0, 0, 256, 256);
+      pCtx.strokeStyle = '#44403c';
+      pCtx.lineWidth = 3;
+      for (let y = 0; y < 256; y += 32) {
+        const offset = (y / 32) % 2 === 0 ? 0 : 16;
+        for (let x = -16; x < 256; x += 32) {
+          pCtx.fillStyle = ((x + y) % 64 === 0) ? '#68635e' : '#57534e';
+          pCtx.fillRect(x + offset + 2, y + 2, 28, 28);
+          pCtx.strokeRect(x + offset, y, 32, 32);
+        }
+      }
+      const pavingTex = new THREE.CanvasTexture(pavingCanvas);
+      pavingTex.wrapS = THREE.RepeatWrapping;
+      pavingTex.wrapT = THREE.RepeatWrapping;
+      pavingTex.repeat.set(8, 8);
+
+      // 2. Tekstur Fasad Bangunan Tropis dengan Ornamen Geometris Nusantara
+      const facadeCanvas = document.createElement('canvas');
+      facadeCanvas.width = 256;
+      facadeCanvas.height = 512;
+      const fCtx = facadeCanvas.getContext('2d');
+      fCtx.fillStyle = '#e7e5e4';
+      fCtx.fillRect(0, 0, 256, 512);
+
+      // Sabuk ornamen batik/ukiran terakota horizontal
+      fCtx.fillStyle = '#9a3412';
+      fCtx.fillRect(0, 0, 256, 22);
+      fCtx.fillRect(0, 245, 256, 18);
+      fCtx.fillStyle = '#d97706';
+      for (let x = 8; x < 256; x += 24) {
+        fCtx.beginPath();
+        fCtx.moveTo(x, 11);
+        fCtx.lineTo(x + 8, 4);
+        fCtx.lineTo(x + 16, 11);
+        fCtx.lineTo(x + 8, 18);
+        fCtx.closePath();
+        fCtx.fill();
+      }
+
+      // Kisi-kisi jendela dengan kisi peneduh surya (sun-shading louvers)
+      for (let row = 0; row < 8; row++) {
+        const wy = 40 + row * 56;
+        for (let col = 0; col < 4; col++) {
+          const wx = 20 + col * 58;
+          // Kaca jendela
+          fCtx.fillStyle = '#1e293b';
+          fCtx.fillRect(wx, wy, 40, 36);
+          // Pantulan langit hangat
+          fCtx.fillStyle = '#38bdf8';
+          fCtx.globalAlpha = 0.25;
+          fCtx.fillRect(wx + 3, wy + 3, 16, 30);
+          fCtx.globalAlpha = 1.0;
+          // Sirip peneduh horizontal (tropical shading)
+          fCtx.fillStyle = '#78716c';
+          fCtx.fillRect(wx - 2, wy - 3, 44, 5);
+        }
+      }
+      const facadeTex = new THREE.CanvasTexture(facadeCanvas);
+      facadeTex.wrapS = THREE.RepeatWrapping;
+      facadeTex.wrapT = THREE.RepeatWrapping;
+
+      // 3. Tekstur Grid Meja Studio Arsitektur (untuk plinth maket)
+      const gridCanvas = document.createElement('canvas');
+      gridCanvas.width = 512;
+      gridCanvas.height = 512;
+      const gCtx = gridCanvas.getContext('2d');
+      gCtx.fillStyle = '#1e293b';
+      gCtx.fillRect(0, 0, 512, 512);
+      gCtx.strokeStyle = 'rgba(245, 158, 11, 0.16)';
+      gCtx.lineWidth = 1;
+      for (let i = 0; i <= 512; i += 32) {
+        gCtx.beginPath(); gCtx.moveTo(i, 0); gCtx.lineTo(i, 512); gCtx.stroke();
+        gCtx.beginPath(); gCtx.moveTo(0, i); gCtx.lineTo(512, i); gCtx.stroke();
+      }
+      // Lingkaran orientasi Catus Patha
+      gCtx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+      gCtx.lineWidth = 2;
+      gCtx.beginPath();
+      gCtx.arc(256, 256, 180, 0, Math.PI * 2);
+      gCtx.stroke();
+      const studioGridTex = new THREE.CanvasTexture(gridCanvas);
+
+      return { pavingTex, facadeTex, studioGridTex };
+    }
+
+    let textures = null;
+
+    /**
+     * =========================================================================
+     * BAGIAN C: INISIALISASI SCENE 3D THREE.JS
+     * =========================================================================
+     */
+    function initThreeScene() {
+      const container = document.getElementById('three-canvas-container');
+      clock = new THREE.Clock();
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1120);
+      scene.fog = new THREE.FogExp2(0x0b1120, 0.011);
+
+      camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 250);
+      updateOrbitCamera();
+
+      // WebGLRenderer dengan alpha: true agar mendukung overlay kamera AR langsung
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.1;
+      container.appendChild(renderer.domElement);
+
+      textures = createProceduralTextures();
+
+      // Pencahayaan Dinamis (Matahari Tropis + Langit + Ambient)
+      ambientLight = new THREE.AmbientLight(0xdbeafe, 0.45);
+      scene.add(ambientLight);
+
+      hemiLight = new THREE.HemisphereLight(0xfef3c7, 0x1e293b, 0.65);
+      scene.add(hemiLight);
+
+      dirLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
+      dirLight.position.set(22, 34, 18);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 5;
+      dirLight.shadow.camera.far = 90;
+      const d = 24;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      // Root Group untuk seluruh maket kota (dapat diskalakan saat Mode AR)
+      worldRootGroup = new THREE.Group();
+      scene.add(worldRootGroup);
+
+      studioBaseGroup = new THREE.Group();
+      roadGroup = new THREE.Group();
+      parahyanganGroup = new THREE.Group();
+      buildingsGroup = new THREE.Group();
+      palemahanGroup = new THREE.Group();
+      citizensGroup = new THREE.Group();
+      atmosphereGroup = new THREE.Group();
+
+      worldRootGroup.add(studioBaseGroup);
+      worldRootGroup.add(roadGroup);
+      worldRootGroup.add(parahyanganGroup);
+      worldRootGroup.add(buildingsGroup);
+      worldRootGroup.add(palemahanGroup);
+      worldRootGroup.add(citizensGroup);
+      worldRootGroup.add(atmosphereGroup);
+
+      // Bangun alas maket studio & partikel atmosfer
+      buildStudioBase();
+      buildAtmosphereParticles();
+
+      // Bangun geometri kota pertama kali berdasarkan state awal
+      rebuildUrbanGeometry();
+      applyWeatherLighting();
+      updateUrbanMetricsAndUI();
+
+      // Event listener interaksi pointer & keyboard
+      setupInteractionListeners();
+
+      // Mulai animation loop
+      animate();
+    }
+
+    /**
+     * Membangun Alas Maket Arsitektural (Plinth) untuk tampilan Studio & Table-Top AR
+     */
+    function buildStudioBase() {
+      // Alas utama maket (36 x 36)
+      const plinthGeo = new THREE.BoxGeometry(36, 1.2, 36);
+      const plinthMat = new THREE.MeshStandardMaterial({
+        map: textures.studioGridTex,
+        roughness: 0.7,
+        metalness: 0.15
+      });
+      const plinth = new THREE.Mesh(plinthGeo, plinthMat);
+      plinth.position.y = -0.62;
+      plinth.receiveShadow = true;
+      studioBaseGroup.add(plinth);
+
+      // Bingkai kayu jati Nusantara di sekeliling alas maket
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.55, metalness: 0.1 });
+      const borderN = new THREE.Mesh(new THREE.BoxGeometry(36.8, 1.35, 0.4), frameMat);
+      borderN.position.set(0, -0.6, -18.2);
+      const borderS = borderN.clone(); borderS.position.z = 18.2;
+      const borderE = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.35, 36.8), frameMat);
+      borderE.position.set(18.2, -0.6, 0);
+      const borderW = borderE.clone(); borderW.position.x = -18.2;
+      studioBaseGroup.add(borderN, borderS, borderE, borderW);
+
+      // Penanda arah mata angin Utara (Catus Patha North Marker)
+      const northArrow = new THREE.Mesh(
+        new THREE.ConeGeometry(0.45, 1.1, 4),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.4 })
+      );
+      northArrow.rotation.x = -Math.PI / 2;
+      northArrow.position.set(0, 0.05, -17.3);
+      studioBaseGroup.add(northArrow);
+    }
+
+    /**
+     * Membangun Sistem Partikel Hujan Monsun & Aliran Angin Koridor
+     */
+    function buildAtmosphereParticles() {
+      // 1. Partikel Hujan Lebat Monsun
+      const rainCount = 900;
+      const rainGeo = new THREE.BufferGeometry();
+      const rainPositions = new Float32Array(rainCount * 3);
+      for (let i = 0; i < rainCount; i++) {
+        rainPositions[i * 3] = (Math.random() - 0.5) * 34;
+        rainPositions[i * 3 + 1] = Math.random() * 22;
+        rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 34;
+      }
+      rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+      const rainMat = new THREE.PointsMaterial({
+        color: 0x93c5fd,
+        size: 0.16,
+        transparent: true,
+        opacity: 0.72
+      });
+      rainParticles = new THREE.Points(rainGeo, rainMat);
+      rainParticles.visible = false;
+      atmosphereGroup.add(rainParticles);
+
+      // 2. Partikel Angin Sejuk (Cross-Ventilation Wind Corridors)
+      const windCount = 140;
+      const windGeo = new THREE.BufferGeometry();
+      const windPositions = new Float32Array(windCount * 3);
+      for (let i = 0; i < windCount; i++) {
+        windPositions[i * 3] = (Math.random() - 0.5) * 32;
+        windPositions[i * 3 + 1] = 0.8 + Math.random() * 4.5;
+        windPositions[i * 3 + 2] = (Math.random() - 0.5) * 32;
+      }
+      windGeo.setAttribute('position', new THREE.BufferAttribute(windPositions, 3));
+      const windMat = new THREE.PointsMaterial({
+        color: 0x6ee7b7,
+        size: 0.22,
+        transparent: true,
+        opacity: 0.55
+      });
+      windParticles = new THREE.Points(windGeo, windMat);
+      atmosphereGroup.add(windParticles);
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN D: GENERATOR GEOMETRI 3D DINAMIS BERBASIS TRI HITA KARANA
+     * Setiap perubahan parameter langsung merekonstruksi ruang kota 3D!
+     * =========================================================================
+     */
+    function clearGroup(group) {
+      while (group.children.length > 0) {
+        const obj = group.children[0];
+        group.remove(obj);
+      }
+    }
+
+    function rebuildUrbanGeometry() {
+      clearGroup(roadGroup);
+      clearGroup(parahyanganGroup);
+      clearGroup(buildingsGroup);
+      clearGroup(palemahanGroup);
+      clearGroup(citizensGroup);
+      waterMeshes = [];
+      lanternLights = [];
+      citizensList = [];
+
+      const pPara = cityState.parahyangan / 100; // 0..1
+      const pPawo = cityState.pawongan / 100;    // 0..1
+      const pPale = cityState.palemahan / 100;   // 0..1
+      const pDens = cityState.density / 100;     // 0.15..1
+
+      // --- 1. JARINGAN JALAN, TROTOAR PAWONGAN, & ALUN-ALUN (CATUS PATHA) ---
+      // Semakin tinggi Pawongan, jalur kendaraan menyempit menjadi zona berbagi & trotoar melebar
+      const vehicleRoadWidth = 6.2 - pPawo * 3.0; // 6.2m -> 3.2m
+      const sidewalkWidth = 1.2 + pPawo * 3.2;    // 1.2m -> 4.4m
+      const totalCorridorWidth = vehicleRoadWidth + sidewalkWidth * 2;
+
+      // Badan jalan aspal / batu sikat
+      const roadMat = new THREE.MeshStandardMaterial({
+        color: pPawo > 0.6 ? 0x475569 : 0x1e293b,
+        roughness: 0.85
+      });
+      const roadNS = new THREE.Mesh(new THREE.BoxGeometry(vehicleRoadWidth, 0.06, 34), roadMat);
+      roadNS.position.y = 0.03;
+      roadNS.receiveShadow = true;
+
+      const roadEW = new THREE.Mesh(new THREE.BoxGeometry(34, 0.06, vehicleRoadWidth), roadMat);
+      roadEW.position.y = 0.03;
+      roadEW.receiveShadow = true;
+      roadGroup.add(roadNS, roadEW);
+
+      // Trotoar pejalan kaki (Pawongan) di kedua sisi poros Utara-Selatan & Timur-Barat
+      const walkMat = new THREE.MeshStandardMaterial({
+        map: textures.pavingTex,
+        color: 0xd6d3d1,
+        roughness: 0.75
+      });
+
+      const walkNS_W = new THREE.Mesh(new THREE.BoxGeometry(totalCorridorWidth, 0.04, 34), walkMat);
+      walkNS_W.position.y = 0.02;
+      walkNS_W.receiveShadow = true;
+
+      const walkEW_W = new THREE.Mesh(new THREE.BoxGeometry(34, 0.04, totalCorridorWidth), walkMat);
+      walkEW_W.position.y = 0.02;
+      walkEW_W.receiveShadow = true;
+      roadGroup.add(walkNS_W, walkEW_W);
+
+      // Alun-Alun Komunal di pusat perempatan Catus Patha (membesar sesuai Pawongan)
+      const plazaSize = 7.5 + pPawo * 5.5;
+      const plazaMat = new THREE.MeshStandardMaterial({
+        color: 0xb45309,
+        map: textures.pavingTex,
+        roughness: 0.65
+      });
+      const centralPlaza = new THREE.Mesh(new THREE.CylinderGeometry(plazaSize * 0.55, plazaSize * 0.58, 0.08, 24), plazaMat);
+      centralPlaza.position.y = 0.04;
+      centralPlaza.receiveShadow = true;
+      roadGroup.add(centralPlaza);
+
+      // Bale Bengong (Gazebo istirahat warga) & Lampu Taman Nusantara di Alun-Alun
+      if (pPawo > 0.35) {
+        const baleOffsets = [
+          [-plazaSize * 0.38, -plazaSize * 0.38],
+          [plazaSize * 0.38, -plazaSize * 0.38],
+          [-plazaSize * 0.38, plazaSize * 0.38],
+          [plazaSize * 0.38, plazaSize * 0.38]
+        ];
+        baleOffsets.forEach(([bx, bz]) => {
+          const bale = createBaleBengong();
+          bale.position.set(bx, 0.08, bz);
+          roadGroup.add(bale);
+        });
+      }
+
+      // --- 2. POROS PARAHYANGAN: PENDOPO AGUNG & KORIDOR VISUAL BUDAYA ---
+      // Terletak di ujung Utara sumbu Catus Patha (z = -13.5)
+      const pendopoGroup = createPendopoNusantara(pPara);
+      pendopoGroup.position.set(0, 0.08, -13.5);
+      parahyanganGroup.add(pendopoGroup);
+
+      // Gerbang Candi Bentar mengapit sumbu pandang menuju Pendopo
+      const gateSpread = 2.4 + pPara * 2.2;
+      const candiLeft = createCandiBentar();
+      candiLeft.position.set(-gateSpread, 0.08, -7.8);
+      const candiRight = createCandiBentar();
+      candiRight.position.set(gateSpread, 0.08, -7.8);
+      parahyanganGroup.add(candiLeft, candiRight);
+
+      // Jika Parahyangan rendah (< 45%), bangunan komersial liar menutupi koridor pandang ke Pendopo!
+      if (pPara < 0.45) {
+        const blockerHeight = (0.45 - pPara) * 18 + 3.5;
+        const blockerMat = new THREE.MeshStandardMaterial({
+          map: textures.facadeTex,
+          color: 0x94a3b8,
+          roughness: 0.4
+        });
+        const sightlineBlocker = new THREE.Mesh(new THREE.BoxGeometry(5.8, blockerHeight, 2.6), blockerMat);
+        sightlineBlocker.position.set(0, blockerHeight / 2, -9.8);
+        sightlineBlocker.castShadow = true;
+        sightlineBlocker.receiveShadow = true;
+        parahyanganGroup.add(sightlineBlocker);
+      } else {
+        // Sumbu pandang bersih: tambahkan garis cahaya panduan visual Catus Patha
+        const sightBeamGeo = new THREE.PlaneGeometry(gateSpread * 1.5, 11);
+        const sightBeamMat = new THREE.MeshBasicMaterial({
+          color: 0xf59e0b,
+          transparent: true,
+          opacity: 0.08 + pPara * 0.08,
+          side: THREE.DoubleSide
+        });
+        const sightBeam = new THREE.Mesh(sightBeamGeo, sightBeamMat);
+        sightBeam.rotation.x = -Math.PI / 2;
+        sightBeam.position.set(0, 0.11, -8.2);
+        parahyanganGroup.add(sightBeam);
+      }
+
+      // --- 3. POROS PALEMAHAN: KANAL RETENSIAIR SUBAK KOTA & POHON PENEDUH ---
+      // Kanal Subak Kota sejajar dengan koridor jalan utama
+      const canalWidth = 0.4 + pPale * 1.8; // 0.4m -> 2.2m
+      const canalOffset = totalCorridorWidth * 0.5 + canalWidth * 0.5 + 0.25;
+      const isMonsoon = cityState.weather === 'monsoon';
+      const isFlooding = isMonsoon && pPale < 0.45;
+
+      const waterColor = isFlooding ? 0x78350f : (pPale > 0.5 ? 0x0ea5e9 : 0x0f766e);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: waterColor,
+        roughness: 0.15,
+        metalness: 0.65,
+        transparent: true,
+        opacity: 0.88
+      });
+
+      [-canalOffset, canalOffset].forEach((cx) => {
+        // Bibir kanal batu alam
+        const bankMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9 });
+        const bank = new THREE.Mesh(new THREE.BoxGeometry(canalWidth + 0.35, 0.14, 32), bankMat);
+        bank.position.set(cx, 0.05, 0);
+        bank.receiveShadow = true;
+        palemahanGroup.add(bank);
+
+        // Permukaan air Subak
+        const water = new THREE.Mesh(new THREE.BoxGeometry(canalWidth, 0.16, 31.8), waterMat);
+        water.position.set(cx, isFlooding ? 0.14 : 0.08, 0);
+        palemahanGroup.add(water);
+        waterMeshes.push(water);
+
+        // Jembatan kayu kecil melintasi kanal Subak
+        [-6.5, 6.5].forEach((bz) => {
+          const bridge = new THREE.Mesh(
+            new THREE.BoxGeometry(canalWidth + 0.7, 0.12, 1.5),
+            new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 })
+          );
+          bridge.position.set(cx, 0.18, bz);
+          bridge.castShadow = true;
+          palemahanGroup.add(bridge);
+        });
+      });
+
+      // Genangan banjir di jalan jika Hujan Monsun & Palemahan rendah
+      if (isFlooding) {
+        const floodSheet = new THREE.Mesh(
+          new THREE.PlaneGeometry(18, 28),
+          new THREE.MeshStandardMaterial({ color: 0x713f12, transparent: true, opacity: 0.58, roughness: 0.2 })
+        );
+        floodSheet.rotation.x = -Math.PI / 2;
+        floodSheet.position.y = 0.09;
+        palemahanGroup.add(floodSheet);
+      }
+
+      // Pepohonan Tropis Rindang (meningkat pesat seiring Palemahan)
+      const treeCountPerSide = Math.floor(2 + pPale * 9); // 2 -> 11 pohon per baris
+      const treeLineX = totalCorridorWidth * 0.5 - 0.55;
+      for (let i = 0; i < treeCountPerSide; i++) {
+        const zPos = -14.5 + (29 / Math.max(1, treeCountPerSide - 1)) * i;
+        if (Math.abs(zPos) < plazaSize * 0.48) continue; // Hindari menabrak Alun-Alun tengah
+
+        [-treeLineX, treeLineX].forEach((tx) => {
+          const tree = createTropicalTree(0.75 + pPale * 0.55);
+          tree.position.set(tx, 0.06, zPos);
+          palemahanGroup.add(tree);
+        });
+      }
+
+      // --- 4. BLOK BANGUNAN KOMERSIAL & SERAMBI TEDUH (ARCADE) ---
+      // Garis Sempadan Bangunan (GSB) mundur ketika Palemahan & Pawongan tinggi
+      const buildingStartOffset = canalOffset + canalWidth * 0.5 + 0.6 + pPale * 1.4;
+      const quadrants = [
+        { sx: -1, sz: -1 },
+        { sx: 1, sz: -1 },
+        { sx: -1, sz: 1 },
+        { sx: 1, sz: 1 }
+      ];
+
+      quadrants.forEach((q, qIdx) => {
+        // Setiap kuadran memiliki 2 massa bangunan yang dipisahkan koridor angin (Palemahan)
+        const windGap = 0.4 + pPale * 2.2; // Celah ventilasi silang antar gedung
+        const blockPositions = [
+          { x: q.sx * (buildingStartOffset + 2.6), z: q.sz * (plazaSize * 0.5 + 3.2) },
+          { x: q.sx * (buildingStartOffset + 2.6), z: q.sz * (plazaSize * 0.5 + 7.6 + windGap) }
+        ];
+
+        blockPositions.forEach((pos, bIdx) => {
+          if (Math.abs(pos.z) > 15.2 || Math.abs(pos.x) > 15.2) return;
+
+          // Tinggi bangunan dipengaruhi KLB (density), namun diredam di dekat poros Parahyangan
+          const distToAxis = Math.abs(pos.x);
+          const parahyanganCap = pPara > 0.6 && distToAxis < 8.5 ? 0.55 : 1.0;
+          const height = (2.8 + pDens * 11.5 * parahyanganCap) * (bIdx === 0 ? 1.0 : 0.82);
+          const width = 4.2 - pPale * 0.8;
+          const depth = 3.8 - pPale * 0.6;
+
+          const building = createNusantaraBuilding({
+            width,
+            height,
+            depth,
+            hasArcade: pPawo > 0.45,
+            hasGreenRoof: pPale > 0.55,
+            facingSign: -q.sx
+          });
+          building.position.set(pos.x, 0, pos.z);
+          buildingsGroup.add(building);
+        });
+      });
+
+      // --- 5. WARGA / PEJALAN KAKI ANIMASI (AKTIVITAS SOSIAL PAWONGAN) ---
+      const citizenCount = Math.floor(4 + pPawo * 18);
+      for (let i = 0; i < citizenCount; i++) {
+        const citizen = createCitizenAvatar(i);
+        const onNorthSouth = i % 2 === 0;
+        const laneOffset = (vehicleRoadWidth * 0.5 + sidewalkWidth * 0.5) * (i % 4 < 2 ? 1 : -1);
+        const travelPos = (Math.random() - 0.5) * 26;
+
+        if (onNorthSouth) {
+          citizen.position.set(laneOffset, 0.06, travelPos);
+        } else {
+          citizen.position.set(travelPos, 0.06, laneOffset);
+        }
+
+        citizensGroup.add(citizen);
+        citizensList.push({
+          mesh: citizen,
+          onNorthSouth,
+          dir: i % 2 === 0 ? 1 : -1,
+          speed: 0.8 + Math.random() * 0.7,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    /**
+     * Helper Geometri: Pendopo Agung Nusantara (Atap Tajug/Joglo Bertingkat)
+     */
+    function createPendopoNusantara(parahyanganRatio) {
+      const group = new THREE.Group();
+      const scale = 0.85 + parahyanganRatio * 0.35;
+      group.scale.set(scale, scale, scale);
+
+      // Batur (umpak batu candi)
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(5.2, 0.45, 4.4),
+        new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.85 })
+      );
+      base.position.y = 0.225;
+      base.castShadow = true;
+      base.receiveShadow = true;
+      group.add(base);
+
+      // Tiang Soko Guru kayu jati
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.5 });
+      const pillarCoords = [
+        [-2.0, -1.6], [2.0, -1.6], [-2.0, 1.6], [2.0, 1.6],
+        [-0.8, -0.7], [0.8, -0.7], [-0.8, 0.7], [0.8, 0.7]
+      ];
+      pillarCoords.forEach(([px, pz]) => {
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.0, 8), pillarMat);
+        pillar.position.set(px, 1.4, pz);
+        pillar.castShadow = true;
+        group.add(pillar);
+      });
+
+      // Atap Joglo / Tajug Terakota 2 Tingkat
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.65 });
+      const lowerRoof = new THREE.Mesh(new THREE.ConeGeometry(3.9, 1.3, 4), roofMat);
+      lowerRoof.rotation.y = Math.PI / 4;
+      lowerRoof.position.y = 2.85;
+      lowerRoof.castShadow = true;
+
+      const upperRoof = new THREE.Mesh(new THREE.ConeGeometry(2.1, 1.2, 4), roofMat);
+      upperRoof.rotation.y = Math.PI / 4;
+      upperRoof.position.y = 3.75;
+      upperRoof.castShadow = true;
+
+      // Mustaka / Mahkota puncak emas
+      const finial = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.24),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.5 })
+      );
+      finial.position.y = 4.5;
+
+      // Cahaya hangat di dalam Pendopo
+      const pendopoGlow = new THREE.PointLight(0xfbbf24, 1.1, 9);
+      pendopoGlow.position.set(0, 1.8, 0);
+      lanternLights.push(pendopoGlow);
+
+      group.add(lowerRoof, upperRoof, finial, pendopoGlow);
+      return group;
+    }
+
+    /**
+     * Helper Geometri: Gerbang Candi Bentar Nusantara
+     */
+    function createCandiBentar() {
+      const group = new THREE.Group();
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.85 });
+      for (let i = 0; i < 4; i++) {
+        const w = 0.85 - i * 0.14;
+        const h = 0.65;
+        const tier = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.85 - i * 0.1), stoneMat);
+        tier.position.y = i * h + h / 2;
+        tier.castShadow = true;
+        group.add(tier);
+      }
+      return group;
+    }
+
+    /**
+     * Helper Geometri: Bale Bengong (Gazebo Interaksi Warga)
+     */
+    function createBaleBengong() {
+      const group = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.6 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 });
+
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.25, 1.4), woodMat);
+      deck.position.y = 0.125;
+      group.add(deck);
+
+      [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]].forEach(([x, z]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 6), woodMat);
+        post.position.set(x, 0.8, z);
+        group.add(post);
+      });
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.25, 0.75, 4), roofMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.position.y = 1.7;
+      roof.castShadow = true;
+      group.add(roof);
+      return group;
+    }
+
+    /**
+     * Helper Geometri: Pohon Peneduh Tropis
+     */
+    function createTropicalTree(scale = 1.0) {
+      const group = new THREE.Group();
+      group.scale.set(scale, scale, scale);
+
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.18, 1.5, 7),
+        new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 })
+      );
+      trunk.position.y = 0.75;
+      trunk.castShadow = true;
+      group.add(trunk);
+
+      const foliageColors = [0x059669, 0x10b981, 0x047857];
+      const crown1 = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.95, 1),
+        new THREE.MeshStandardMaterial({ color: foliageColors[0], roughness: 0.8 })
+      );
+      crown1.position.y = 1.95;
+      crown1.castShadow = true;
+
+      const crown2 = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.68, 1),
+        new THREE.MeshStandardMaterial({ color: foliageColors[1], roughness: 0.8 })
+      );
+      crown2.position.set(0.35, 2.35, 0.2);
+      crown2.castShadow = true;
+
+      group.add(crown1, crown2);
+      return group;
+    }
+
+    /**
+     * Helper Geometri: Bangunan Komersial Tropis + Serambi Arcade (Pawongan) + Green Roof (Palemahan)
+     */
+    function createNusantaraBuilding({ width, height, depth, hasArcade, hasGreenRoof, facingSign }) {
+      const group = new THREE.Group();
+
+      // Massa utama bangunan
+      const bodyMat = new THREE.MeshStandardMaterial({
+        map: textures.facadeTex,
+        color: hasGreenRoof ? 0xf5f5f4 : 0xcbd5e1,
+        roughness: 0.45,
+        metalness: 0.1
+      });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), bodyMat);
+      body.position.y = height / 2;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      group.add(body);
+
+      // Atap miring tropis / mahkota bangunan
+      const roofCap = new THREE.Mesh(
+        new THREE.BoxGeometry(width + 0.25, 0.28, depth + 0.25),
+        new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.7 })
+      );
+      roofCap.position.y = height + 0.14;
+      roofCap.castShadow = true;
+      group.add(roofCap);
+
+      // Taman atap (Green Roof) jika Palemahan tinggi
+      if (hasGreenRoof) {
+        const greenRoof = new THREE.Mesh(
+          new THREE.BoxGeometry(width - 0.3, 0.22, depth - 0.3),
+          new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.85 })
+        );
+        greenRoof.position.y = height + 0.32;
+        group.add(greenRoof);
+      }
+
+      // Serambi Teduh / Arcade Colonnade di lantai dasar menghadap koridor (Pawongan)
+      if (hasArcade) {
+        const arcadeWidth = 1.1;
+        const arcadeX = facingSign * (width / 2 + arcadeWidth / 2);
+        const canopy = new THREE.Mesh(
+          new THREE.BoxGeometry(arcadeWidth, 0.16, depth),
+          new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.6 })
+        );
+        canopy.position.set(arcadeX, 1.75, 0);
+        canopy.castShadow = true;
+        group.add(canopy);
+
+        // Pilar serambi
+        const colMat = new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.5 });
+        [-depth * 0.38, 0, depth * 0.38].forEach((cz) => {
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 1.75, 8), colMat);
+          col.position.set(facingSign * (width / 2 + arcadeWidth - 0.15), 0.875, cz);
+          col.castShadow = true;
+          group.add(col);
+        });
+      }
+
+      return group;
+    }
+
+    /**
+     * Helper Geometri: Avatar Pejalan Kaki Nusantara
+     */
+    function createCitizenAvatar(index) {
+      const group = new THREE.Group();
+      const shirtColors = [0xf59e0b, 0x0ea5e9, 0x10b981, 0xf43f5e, 0xa855f7, 0xfbbf24];
+      const torso = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.16, 0.75, 8),
+        new THREE.MeshStandardMaterial({ color: shirtColors[index % shirtColors.length], roughness: 0.6 })
+      );
+      torso.position.y = 0.65;
+      torso.castShadow = true;
+
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 })
+      );
+      head.position.y = 1.22;
+
+      group.add(torso, head);
+      return group;
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN E: SIMULASI WAKTU & IKLIM TROPIS (PENCAHAYAAN & ATMOSFER)
+     * =========================================================================
+     */
+    function setWeatherCondition(condition) {
+      cityState.weather = condition;
+
+      // Update tampilan tombol aktif
+      ['morning', 'noon', 'dusk', 'monsoon'].forEach((w) => {
+        const btn = document.getElementById(`weather-${w}`);
+        if (w === condition) {
+          btn.className = 'py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-amber-500/20 border border-amber-500/40 text-amber-200 flex items-center gap-1.5';
+        } else {
+          btn.className = 'py-1.5 px-2.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 flex items-center gap-1.5';
+        }
+      });
+
+      applyWeatherLighting();
+      rebuildUrbanGeometry();
+      updateUrbanMetricsAndUI();
+    }
+
+    function applyWeatherLighting() {
+      const w = cityState.weather;
+      rainParticles.visible = (w === 'monsoon');
+
+      if (w === 'morning') {
+        if (!cityState.arCameraActive) scene.background = new THREE.Color(0x1e3a5f);
+        scene.fog.color.setHex(0x1e3a5f);
+        scene.fog.density = 0.009;
+        dirLight.color.setHex(0xfef08a);
+        dirLight.intensity = 1.25;
+        dirLight.position.set(28, 18, 12);
+        hemiLight.intensity = 0.75;
+        lanternLights.forEach((l) => l.intensity = 0.4);
+      } else if (w === 'noon') {
+        if (!cityState.arCameraActive) scene.background = new THREE.Color(0x0c192c);
+        scene.fog.color.setHex(0x0c192c);
+        scene.fog.density = 0.008;
+        dirLight.color.setHex(0xffffff);
+        dirLight.intensity = 1.65;
+        dirLight.position.set(10, 38, 10);
+        hemiLight.intensity = 0.85;
+        lanternLights.forEach((l) => l.intensity = 0.2);
+      } else if (w === 'dusk') {
+        if (!cityState.arCameraActive) scene.background = new THREE.Color(0x1f122b);
+        scene.fog.color.setHex(0x1f122b);
+        scene.fog.density = 0.012;
+        dirLight.color.setHex(0xf97316);
+        dirLight.intensity = 1.15;
+        dirLight.position.set(-26, 12, 16);
+        hemiLight.intensity = 0.55;
+        lanternLights.forEach((l) => l.intensity = 1.8);
+      } else if (w === 'monsoon') {
+        if (!cityState.arCameraActive) scene.background = new THREE.Color(0x090f1a);
+        scene.fog.color.setHex(0x090f1a);
+        scene.fog.density = 0.018;
+        dirLight.color.setHex(0x94a3b8);
+        dirLight.intensity = 0.65;
+        dirLight.position.set(12, 26, 14);
+        hemiLight.intensity = 0.45;
+        lanternLights.forEach((l) => l.intensity = 2.1);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN F: MODEL FISIKA PERANCANGAN KOTA & PERHITUNGAN METRIK REAL-TIME
+     * =========================================================================
+     */
+    function calculateUrbanMetrics() {
+      const { parahyangan, pawongan, palemahan, density, weather } = cityState;
+
+      // 1. Indeks Harmoni Tri Hita Karana (0 - 100%)
+      // Keseimbangan 3 poros dikurangi penalti jika kepadatan beton terlalu ekstrem tanpa ruang terbuka
+      const avgTHK = (parahyangan * 0.32 + pawongan * 0.34 + palemahan * 0.34);
+      const densityPenalty = Math.max(0, (density - 65) * 0.45);
+      const harmonyIndex = Math.round(Math.max(8, Math.min(99, avgTHK - densityPenalty + 12)));
+
+      // 2. Perubahan Suhu Mikro ΔT (°C) relatif terhadap suhu ambien alami
+      // Kepadatan tinggi memicu Urban Heat Island (+), Palemahan & Pawongan mendinginkan (-)
+      const heatGain = (density / 100) * 4.4;
+      const coolingEffect = (palemahan / 100) * 4.8 + (pawongan / 100) * 1.9;
+      const weatherOffset = weather === 'noon' ? 0.6 : (weather === 'morning' ? -0.4 : -0.2);
+      const deltaT = Number((heatGain - coolingEffect + weatherOffset).toFixed(1));
+
+      // 3. Rasio Enclosure (H/W - Tinggi Bangunan berbanding Lebar Ruang Terbuka Koridor)
+      const buildingH = 4 + (density / 100) * 18;
+      const corridorW = 7 + ((pawongan + palemahan) / 200) * 14;
+      const hwRatio = Number((buildingH / corridorW).toFixed(2));
+
+      // 4. Indeks Walkability & Ketahanan Banjir Subak (0 - 100%)
+      const walkability = Math.round(
+        Math.max(10, Math.min(98, pawongan * 0.48 + palemahan * 0.35 + parahyangan * 0.17 - (density > 80 ? 10 : 0)))
+      );
+
+      return { harmonyIndex, deltaT, hwRatio, walkability };
+    }
+
+    function updateUrbanMetricsAndUI() {
+      const m = calculateUrbanMetrics();
+
+      // Update label nilai slider
+      document.getElementById('val-parahyangan').textContent = `${cityState.parahyangan}%`;
+      document.getElementById('val-pawongan').textContent = `${cityState.pawongan}%`;
+      document.getElementById('val-palemahan').textContent = `${cityState.palemahan}%`;
+      document.getElementById('val-density').textContent = `${cityState.density}%`;
+
+      // Update HUD Metrik 1: Harmoni THK
+      const harmonyRing = document.getElementById('metric-harmony-ring');
+      const harmonyLabel = document.getElementById('metric-harmony-label');
+      harmonyRing.textContent = `${m.harmonyIndex}%`;
+      if (m.harmonyIndex >= 78) {
+        harmonyRing.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-display font-extrabold text-xs text-emerald-300 shrink-0';
+        harmonyLabel.textContent = 'Harmoni Seimbang';
+        harmonyLabel.className = 'text-xs font-bold text-emerald-300';
+      } else if (m.harmonyIndex >= 50) {
+        harmonyRing.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-display font-extrabold text-xs text-amber-300 shrink-0';
+        harmonyLabel.textContent = 'Transisi Perbaikan';
+        harmonyLabel.className = 'text-xs font-bold text-amber-300';
+      } else {
+        harmonyRing.className = 'w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center font-display font-extrabold text-xs text-rose-300 shrink-0';
+        harmonyLabel.textContent = 'Kritis / Tidak Seimbang';
+        harmonyLabel.className = 'text-xs font-bold text-rose-300';
+      }
+
+      // Update HUD Metrik 2: Suhu Mikro ΔT
+      const tempBadge = document.getElementById('metric-temp-badge');
+      const tempLabel = document.getElementById('metric-temp-label');
+      tempBadge.textContent = `${m.deltaT > 0 ? '+' : ''}${m.deltaT}°`;
+      if (m.deltaT <= -1.5) {
+        tempBadge.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-display font-extrabold text-xs text-emerald-300 shrink-0';
+        tempLabel.textContent = 'Sejuk Tropis Ideal';
+        tempLabel.className = 'text-xs font-bold text-emerald-300';
+      } else if (m.deltaT <= 0.8) {
+        tempBadge.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-display font-extrabold text-xs text-amber-300 shrink-0';
+        tempLabel.textContent = 'Hangat Moderat';
+        tempLabel.className = 'text-xs font-bold text-amber-300';
+      } else {
+        tempBadge.className = 'w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center font-display font-extrabold text-xs text-rose-300 shrink-0';
+        tempLabel.textContent = 'Urban Heat Island';
+        tempLabel.className = 'text-xs font-bold text-rose-300';
+      }
+
+      // Update HUD Metrik 3: Rasio Enclosure H/W
+      const hwBadge = document.getElementById('metric-hw-badge');
+      const hwLabel = document.getElementById('metric-hw-label');
+      hwBadge.textContent = m.hwRatio.toFixed(2);
+      if (m.hwRatio >= 0.45 && m.hwRatio <= 1.05) {
+        hwBadge.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-display font-extrabold text-xs text-emerald-300 shrink-0';
+        hwLabel.textContent = 'Skala Manusiawi';
+        hwLabel.className = 'text-xs font-bold text-emerald-300';
+      } else if (m.hwRatio > 1.05) {
+        hwBadge.className = 'w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-display font-extrabold text-xs text-amber-300 shrink-0';
+        hwLabel.textContent = 'Ngarai Beton Sempit';
+        hwLabel.className = 'text-xs font-bold text-amber-300';
+      } else {
+        hwBadge.className = 'w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/40 flex items-center justify-center font-display font-extrabold text-xs text-sky-300 shrink-0';
+        hwLabel.textContent = 'Terbuka / Terpencar';
+        hwLabel.className = 'text-xs font-bold text-sky-300';
+      }
+
+      // Update HUD Metrik 4: Walkability & Subak
+      const walkBadge = document.getElementById('metric-walk-badge');
+      const walkLabel = document.getElementById('metric-walk-label');
+      walkBadge.textContent = `${m.walkability}%`;
+      if (m.walkability >= 75) {
+        walkBadge.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-display font-extrabold text-xs text-emerald-300 shrink-0';
+        walkLabel.textContent = 'Nyaman & Bebas Banjir';
+        walkLabel.className = 'text-xs font-bold text-emerald-300';
+      } else {
+        walkBadge.className = 'w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center font-display font-extrabold text-xs text-rose-300 shrink-0';
+        walkLabel.textContent = cityState.weather === 'monsoon' && cityState.palemahan < 45 ? 'Genangan Monsun!' : 'Kurang Ramah Pejalan';
+        walkLabel.className = 'text-xs font-bold text-rose-300';
+      }
+
+      // Update Soundscape jika audio aktif
+      updateSpatialAudioBalance(m.harmonyIndex);
+
+      // Cek Otomatis Capaian Misi 2 (Sintesis C5)
+      if (!cityState.missions.m2_synthesis && m.harmonyIndex >= 80 && m.deltaT <= -2.0) {
+        completeMission('m2_synthesis', 'Selamat! Tahap 2 (Sintesis C5) tercapai: Harmoni ≥ 80% dan ΔT ≤ -2.0°C.');
+      }
+    }
+
+    /**
+     * Handler perubahan slider oleh mahasiswa
+     */
+    function handleParamChange() {
+      cityState.parahyangan = parseInt(document.getElementById('slider-parahyangan').value, 10);
+      cityState.pawongan = parseInt(document.getElementById('slider-pawongan').value, 10);
+      cityState.palemahan = parseInt(document.getElementById('slider-palemahan').value, 10);
+      cityState.density = parseInt(document.getElementById('slider-density').value, 10);
+
+      rebuildUrbanGeometry();
+      updateUrbanMetricsAndUI();
+    }
+
+    /**
+     * Menerapkan Skenario Studi Kasus Preset
+     */
+    function applyPreset(presetKey) {
+      const presets = {
+        problem: { parahyangan: 25, pawongan: 20, palemahan: 15, density: 85, weather: 'noon', label: '1. Eksisting Bermasalah' },
+        commercial: { parahyangan: 15, pawongan: 35, palemahan: 20, density: 95, weather: 'noon', label: '2. Over-Komersialisasi' },
+        harmony: { parahyangan: 88, pawongan: 85, palemahan: 90, density: 42, weather: 'morning', label: '3. Harmoni Nusantara' }
+      };
+
+      const p = presets[presetKey];
+      if (!p) return;
+
+      cityState.parahyangan = p.parahyangan;
+      cityState.pawongan = p.pawongan;
+      cityState.palemahan = p.palemahan;
+      cityState.density = p.density;
+
+      document.getElementById('slider-parahyangan').value = p.parahyangan;
+      document.getElementById('slider-pawongan').value = p.pawongan;
+      document.getElementById('slider-palemahan').value = p.palemahan;
+      document.getElementById('slider-density').value = p.density;
+
+      setWeatherCondition(p.weather);
+      showToast(`Skenario dimuat: ${p.label}`);
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN G: INTEGRASI MODE AR (TABLE-TOP + LIVE CAMERA) & MODE VR (1.6M)
+     * =========================================================================
+     */
+    function switchXRMode(mode) {
+      cityState.xrMode = mode;
+
+      // Update tombol mode
+      const btnStudio = document.getElementById('btn-mode-studio');
+      const btnAR = document.getElementById('btn-mode-ar');
+      const btnVR = document.getElementById('btn-mode-vr');
+
+      const inactiveClass = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-white/10 flex items-center gap-1.5';
+      btnStudio.className = inactiveClass;
+      btnAR.className = inactiveClass;
+      btnVR.className = inactiveClass;
+
+      document.getElementById('ar-hud-banner').classList.add('hidden');
+      document.getElementById('vr-hud-controls').classList.add('hidden');
+
+      if (mode === 'studio') {
+        btnStudio.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-amber-500 text-slate-950 shadow';
+        stopARWebcam();
+        worldRootGroup.scale.set(1, 1, 1);
+        orbitState.radius = 38;
+        orbitState.phi = Math.PI * 0.31;
+        updateOrbitCamera();
+        showToast('Mode Studio 3D: Putar & perbesar maket kawasan');
+      } else if (mode === 'ar') {
+        btnAR.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-emerald-500 text-slate-950 shadow flex items-center gap-1.5';
+        document.getElementById('ar-hud-banner').classList.remove('hidden');
+        orbitState.radius = 32;
+        orbitState.phi = Math.PI * 0.28;
+        updateOrbitCamera();
+        showToast('Mode AR Table-Top: Klik "Aktifkan Kamera Langsung" untuk AR nyata');
+      } else if (mode === 'vr') {
+        btnVR.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow flex items-center gap-1.5';
+        stopARWebcam();
+        worldRootGroup.scale.set(1, 1, 1);
+        document.getElementById('vr-hud-controls').classList.remove('hidden');
+
+        // Posisikan kamera ke ketinggian mata manusia (1.6m) di koridor Selatan menghadap Pendopo Utara
+        vrWalkState.pos.set(2.2, 1.6, 12.5);
+        vrWalkState.yaw = 0;
+        vrWalkState.pitch = 0.03;
+
+        // Cek dukungan headset WebXR
+        if (navigator.xr && navigator.xr.isSessionSupported) {
+          navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+            if (supported) document.getElementById('btn-webxr-headset').classList.remove('hidden');
+          }).catch(() => {});
+        }
+
+        // Tandai Misi 3 (Evaluasi Skala Manusia)
+        if (!cityState.missions.m3_vr_eval) {
+          completeMission('m3_vr_eval', 'Tahap 3 (Evaluasi Skala Manusia) tercapai! Rasakan proporsi ruang pada tinggi 1.60m.');
+        }
+        showToast('Mode VR Aktif: Berjalan di ketinggian mata 1.60 meter');
+      }
+    }
+
+    /**
+     * Mengaktifkan Kamera Perangkat untuk Overlay Augmented Reality (AR)
+     */
+    async function toggleARWebcam() {
+      const videoEl = document.getElementById('ar-webcam-feed');
+      const btnCam = document.getElementById('btn-ar-camera');
+      const statusText = document.getElementById('ar-status-text');
+
+      if (cityState.arCameraActive) {
+        stopARWebcam();
+        return;
+      }
+
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Perangkat tidak mendukung akses kamera browser.');
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        videoEl.srcObject = stream;
+        videoEl.style.display = 'block';
+        scene.background = null; // Transparan agar video kamera terlihat di belakang maket 3D
+        cityState.arCameraActive = true;
+        btnCam.textContent = 'Matikan Kamera AR';
+        statusText.textContent = 'Kamera AR Langsung Aktif • Arahkan ke Meja';
+        showToast('Kamera AR Aktif: Maket 3D diproyeksikan di atas meja Anda');
+      } catch (err) {
+        // Fallback elegan jika izin kamera ditolak atau dijalankan di desktop tanpa webcam
+        cityState.arCameraActive = false;
+        videoEl.style.display = 'none';
+        scene.background = new THREE.Color(0x0f172a);
+        statusText.textContent = 'AR Table-Top Simulasi (Kamera Tidak Tersedia)';
+        showToast('Kamera tidak diizinkan/tersedia — menggunakan latar AR Table-Top Studio');
+      }
+    }
+
+    function stopARWebcam() {
+      const videoEl = document.getElementById('ar-webcam-feed');
+      const btnCam = document.getElementById('btn-ar-camera');
+      if (videoEl.srcObject) {
+        videoEl.srcObject.getTracks().forEach((t) => t.stop());
+        videoEl.srcObject = null;
+      }
+      videoEl.style.display = 'none';
+      cityState.arCameraActive = false;
+      if (btnCam) btnCam.textContent = 'Aktifkan Kamera Langsung';
+      applyWeatherLighting();
+    }
+
+    function updateARScale(val) {
+      cityState.arScale = parseFloat(val);
+      worldRootGroup.scale.set(cityState.arScale, cityState.arScale, cityState.arScale);
+    }
+
+    async function enterNativeWebXR() {
+      try {
+        const session = await navigator.xr.requestSession('immersive-vr');
+        renderer.xr.enabled = true;
+        await renderer.xr.setSession(session);
+      } catch (e) {
+        showToast('Headset WebXR tidak terdeteksi — tetap menggunakan Mode VR 1.6m layar');
+      }
+    }
+
+    function setVRMove(dir, isPressed) {
+      vrWalkState.move[dir] = isPressed;
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN H: KONTROL KAMERA INTERAKTIF (MOUSE + SENTUHAN + KEYBOARD WASD)
+     * =========================================================================
+     */
+    function updateOrbitCamera() {
+      const sinPhi = Math.sin(orbitState.phi);
+      const cosPhi = Math.cos(orbitState.phi);
+      const sinTheta = Math.sin(orbitState.theta);
+      const cosTheta = Math.cos(orbitState.theta);
+
+      camera.position.x = orbitState.target.x + orbitState.radius * sinPhi * sinTheta;
+      camera.position.y = orbitState.target.y + orbitState.radius * cosPhi;
+      camera.position.z = orbitState.target.z + orbitState.radius * sinPhi * cosTheta;
+      camera.lookAt(orbitState.target);
+    }
+
+    function setupInteractionListeners() {
+      const domEl = renderer.domElement;
+
+      // Pointer Down (Mouse & Touch)
+      domEl.addEventListener('pointerdown', (e) => {
+        orbitState.isDragging = true;
+        orbitState.prevX = e.clientX;
+        orbitState.prevY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!orbitState.isDragging) return;
+        const dx = e.clientX - orbitState.prevX;
+        const dy = e.clientY - orbitState.prevY;
+        orbitState.prevX = e.clientX;
+        orbitState.prevY = e.clientY;
+
+        if (cityState.xrMode === 'vr') {
+          vrWalkState.yaw -= dx * 0.004;
+          vrWalkState.pitch = Math.max(-0.45, Math.min(0.65, vrWalkState.pitch - dy * 0.003));
+        } else {
+          orbitState.theta -= dx * 0.007;
+          orbitState.phi = Math.max(0.18, Math.min(Math.PI * 0.46, orbitState.phi - dy * 0.006));
+          updateOrbitCamera();
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        orbitState.isDragging = false;
+      });
+
+      // Zoom roda mouse
+      domEl.addEventListener('wheel', (e) => {
+        if (cityState.xrMode === 'vr') return;
+        orbitState.radius = Math.max(14, Math.min(62, orbitState.radius + e.deltaY * 0.025));
+        updateOrbitCamera();
+      }, { passive: true });
+
+      // Keyboard WASD / Arrow untuk berjalan dalam Mode VR
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement.tagName === 'INPUT') return;
+        if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') vrWalkState.move.forward = true;
+        if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') vrWalkState.move.backward = true;
+        if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') vrWalkState.move.left = true;
+        if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') vrWalkState.move.right = true;
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') vrWalkState.move.forward = false;
+        if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') vrWalkState.move.backward = false;
+        if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') vrWalkState.move.left = false;
+        if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') vrWalkState.move.right = false;
+      });
+
+      // Responsif saat ukuran layar berubah
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN I: LOOP ANIMASI REAL-TIME (WARGA, AIR SUBAK, HUJAN, ANGIN, VR)
+     * =========================================================================
+     */
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.1);
+      const elapsed = clock.getElapsedTime();
+
+      // 1. Animasi Warga Berjalan
+      citizensList.forEach((c) => {
+        const moveStep = c.dir * c.speed * dt;
+        if (c.onNorthSouth) {
+          c.mesh.position.z += moveStep;
+          if (c.mesh.position.z > 15) c.dir = -1;
+          if (c.mesh.position.z < -15) c.dir = 1;
+        } else {
+          c.mesh.position.x += moveStep;
+          if (c.mesh.position.x > 15) c.dir = -1;
+          if (c.mesh.position.x < -15) c.dir = 1;
+        }
+        // Gerakan langkah ringan
+        c.mesh.position.y = 0.06 + Math.abs(Math.sin(elapsed * 7 + c.phase)) * 0.04;
+      });
+
+      // 2. Animasi Riak Air Kanal Subak Kota
+      waterMeshes.forEach((w, idx) => {
+        w.position.y += Math.sin(elapsed * 2.5 + idx) * 0.0005;
+      });
+
+      // 3. Animasi Partikel Hujan Monsun
+      if (rainParticles && rainParticles.visible) {
+        const posAttr = rainParticles.geometry.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          let y = posAttr.getY(i) - 24 * dt;
+          if (y < 0) y = 22;
+          posAttr.setY(i, y);
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      // 4. Animasi Partikel Koridor Angin (semakin cepat & jelas bila Palemahan tinggi)
+      if (windParticles) {
+        const windFactor = 0.2 + (cityState.palemahan / 100) * 1.4;
+        windParticles.material.opacity = 0.15 + (cityState.palemahan / 100) * 0.45;
+        const wAttr = windParticles.geometry.attributes.position;
+        for (let i = 0; i < wAttr.count; i++) {
+          let x = wAttr.getX(i) + 4.5 * windFactor * dt;
+          if (x > 16) x = -16;
+          wAttr.setX(i, x);
+        }
+        wAttr.needsUpdate = true;
+      }
+
+      // 5. Pergerakan Pejalan Kaki Mode VR (1.60m)
+      if (cityState.xrMode === 'vr') {
+        const walkSpeed = 5.2 * dt;
+        const forwardVec = new THREE.Vector3(-Math.sin(vrWalkState.yaw), 0, -Math.cos(vrWalkState.yaw));
+        const rightVec = new THREE.Vector3(Math.cos(vrWalkState.yaw), 0, -Math.sin(vrWalkState.yaw));
+        let isMoving = false;
+
+        if (vrWalkState.move.forward) { vrWalkState.pos.addScaledVector(forwardVec, walkSpeed); isMoving = true; }
+        if (vrWalkState.move.backward) { vrWalkState.pos.addScaledVector(forwardVec, -walkSpeed); isMoving = true; }
+        if (vrWalkState.move.left) { vrWalkState.pos.addScaledVector(rightVec, -walkSpeed); isMoving = true; }
+        if (vrWalkState.move.right) { vrWalkState.pos.addScaledVector(rightVec, walkSpeed); isMoving = true; }
+
+        // Batasi dalam area maket kota
+        vrWalkState.pos.x = Math.max(-15.5, Math.min(15.5, vrWalkState.pos.x));
+        vrWalkState.pos.z = Math.max(-15.5, Math.min(15.5, vrWalkState.pos.z));
+
+        if (isMoving) vrWalkState.stepPhase += dt * 9;
+        const eyeBob = isMoving ? Math.sin(vrWalkState.stepPhase) * 0.035 : 0;
+
+        camera.position.set(vrWalkState.pos.x, 1.6 + eyeBob, vrWalkState.pos.z);
+        const lookTarget = new THREE.Vector3(
+          vrWalkState.pos.x - Math.sin(vrWalkState.yaw) * 5,
+          1.6 + Math.sin(vrWalkState.pitch) * 5,
+          vrWalkState.pos.z - Math.cos(vrWalkState.yaw) * 5
+        );
+        camera.lookAt(lookTarget);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN J: WEB AUDIO API PROCEDURAL SOUNDSCAPE (TANPA URL EKSTERNAL)
+     * =========================================================================
+     */
+    function toggleSpatialAudio() {
+      if (!audioCtx) {
+        initProceduralAudio();
+      }
+      cityState.audioEnabled = !cityState.audioEnabled;
+
+      const iconOff = document.getElementById('icon-audio-off');
+      const iconOn = document.getElementById('icon-audio-on');
+
+      if (cityState.audioEnabled) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        iconOff.classList.add('hidden');
+        iconOn.classList.remove('hidden');
+        const m = calculateUrbanMetrics();
+        updateSpatialAudioBalance(m.harmonyIndex);
+        showToast('Audio Spasial Aktif: Dengarkan perubahan bising kota vs gemericik Subak');
+      } else {
+        iconOff.classList.remove('hidden');
+        iconOn.classList.add('hidden');
+        if (trafficGain) trafficGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+        if (natureGain) natureGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.2);
+      }
+    }
+
+    function initProceduralAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      // Buffer white/pink noise 2 detik untuk efek gemericik air & angin
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + white * 0.099046;
+        b1 = 0.96300 * b1 + white * 0.2965164;
+        b2 = 0.57000 * b2 + white * 1.0526913;
+        output[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
+      }
+
+      // Lapisan 1: Suara Gemericik Air Subak & Semilir Angin (Bandpass Filtered Noise)
+      const natureSource = audioCtx.createBufferSource();
+      natureSource.buffer = noiseBuffer;
+      natureSource.loop = true;
+
+      waterFilter = audioCtx.createBiquadFilter();
+      waterFilter.type = 'bandpass';
+      waterFilter.frequency.value = 620;
+      waterFilter.Q.value = 1.4;
+
+      natureGain = audioCtx.createGain();
+      natureGain.gain.value = 0;
+
+      natureSource.connect(waterFilter);
+      waterFilter.connect(natureGain);
+      natureGain.connect(audioCtx.destination);
+      natureSource.start();
+
+      // Lapisan 2: Dengung Lalu Lintas & Mesin Kota (Lowpass Filtered Noise)
+      const trafficSource = audioCtx.createBufferSource();
+      trafficSource.buffer = noiseBuffer;
+      trafficSource.loop = true;
+
+      const trafficFilter = audioCtx.createBiquadFilter();
+      trafficFilter.type = 'lowpass';
+      trafficFilter.frequency.value = 140;
+
+      trafficGain = audioCtx.createGain();
+      trafficGain.gain.value = 0;
+
+      trafficSource.connect(trafficFilter);
+      trafficFilter.connect(trafficGain);
+      trafficGain.connect(audioCtx.destination);
+      trafficSource.start();
+
+      // Lapisan 3: Nada Gamelan Pelog lembut berkala saat Harmoni tinggi
+      chimeInterval = setInterval(() => {
+        if (!cityState.audioEnabled || !audioCtx) return;
+        const m = calculateUrbanMetrics();
+        if (m.harmonyIndex >= 72) {
+          playPelogChime();
+        }
+      }, 4500);
+    }
+
+    function updateSpatialAudioBalance(harmonyIndex) {
+      if (!cityState.audioEnabled || !audioCtx || !trafficGain || !natureGain) return;
+      const ratio = harmonyIndex / 100;
+      // Saat harmoni rendah: bising lalu lintas dominan. Saat harmoni tinggi: gemericik air Subak dominan!
+      trafficGain.gain.setTargetAtTime((1 - ratio) * 0.22, audioCtx.currentTime, 0.3);
+      natureGain.gain.setTargetAtTime(ratio * 0.28, audioCtx.currentTime, 0.3);
+    }
+
+    function playPelogChime() {
+      const notes = [523.25, 587.33, 659.25, 783.99, 987.77]; // Tangga nada pentatonik hangat
+      const freq = notes[Math.floor(Math.random() * notes.length)];
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 2.3);
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN K: GENERATIVE AI URBAN CRITIC ("ARSITEK AI NUSANTARA") — GEMINI API
+     * Dilengkapi Exponential Backoff & Rule-Based Spatial Fallback Engine
+     * =========================================================================
+     */
+    function triggerQuickAIPrompt(type) {
+      const prompts = {
+        diagnosis: 'Lakukan diagnosis kritis (Level Kognitif C4 - Analisis) terhadap kondisi tata ruang kawasan saya saat ini, khususnya dampak rasio H/W, suhu mikro ΔT, dan koridor Catus Patha.',
+        thk: 'Evaluasi keseimbangan filosofi Tri Hita Karana (Parahyangan, Pawongan, Palemahan) pada rancangan 3D saya saat ini.',
+        synthesis: 'Berikan rekomendasi intervensi perancangan kota (Level Kognitif C5 - Sintesis) untuk mengoptimalkan iklim mikro dan kualitas ruang publik kawasan ini.',
+        quiz: 'Ajukan 1 pertanyaan kritis berbasis studi kasus dari kondisi rancangan saya saat ini untuk menguji kemampuan analisis & sintesis saya!'
+      };
+
+      if (type === 'diagnosis' && !cityState.missions.m1_diagnosis) {
+        completeMission('m1_diagnosis', 'Tahap 1 (Diagnosis C4) selesai! Pelajari evaluasi spasial dari Arsitek AI.');
+      }
+
+      const promptText = prompts[type] || prompts.diagnosis;
+      appendChatMessage('user', promptText);
+      callGeminiUrbanCritic(promptText);
+    }
+
+    function handleAIChatSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('ai-user-input');
+      const text = inputEl.value.trim();
+      if (!text) return;
+      inputEl.value = '';
+      appendChatMessage('user', text);
+      callGeminiUrbanCritic(text);
+    }
+
+    function appendChatMessage(sender, text) {
+      const container = document.getElementById('ai-chat-messages');
+      const bubble = document.createElement('div');
+
+      if (sender === 'user') {
+        bubble.className = 'ml-8 rounded-2xl rounded-tr-sm p-2.5 bg-amber-500/20 border border-amber-500/30 text-xs text-amber-100 leading-relaxed';
+        bubble.textContent = text;
+      } else {
+        bubble.className = 'studio-glass-light rounded-2xl rounded-tl-sm p-3 text-xs text-slate-200 leading-relaxed space-y-1.5';
+        bubble.innerHTML = formatMarkdownSimple(text);
+      }
+
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function formatMarkdownSimple(str) {
+      return str
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-amber-300">$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em class="text-sky-200">$1</em>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    async function callGeminiUrbanCritic(userQuery) {
+      const container = document.getElementById('ai-chat-messages');
+      const loadingId = 'ai-loading-' + Date.now();
+      const loadingEl = document.createElement('div');
+      loadingEl.id = loadingId;
+      loadingEl.className = 'studio-glass-light rounded-2xl p-3 flex items-center gap-1.5 w-20';
+      loadingEl.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-amber-400 ai-dot"></span>
+        <span class="w-2 h-2 rounded-full bg-amber-400 ai-dot"></span>
+        <span class="w-2 h-2 rounded-full bg-amber-400 ai-dot"></span>
+      `;
+      container.appendChild(loadingEl);
+      container.scrollTop = container.scrollHeight;
+
+      const m = calculateUrbanMetrics();
+      const spatialContext = `
+DATA SPASIAL KAWASAN 3D SAAT INI:
+- Parahyangan (Poros Visual Catus Patha & Pendopo Budaya): ${cityState.parahyangan}%
+- Pawongan (Poros Sosial, Pedestrian & Serambi Arcade): ${cityState.pawongan}%
+- Palemahan (Kanopi Pohon Tropis, Kanal Retensi Subak & Koridor Angin): ${cityState.palemahan}%
+- Intensitas Bangunan (KLB/Kepadatan Beton): ${cityState.density}%
+- Kondisi Iklim/Waktu: ${cityState.weather}
+- Indeks Harmoni Tri Hita Karana: ${m.harmonyIndex}%
+- Perubahan Suhu Mikro (ΔT): ${m.deltaT > 0 ? '+' : ''}${m.deltaT}°C
+- Rasio Enclosure (H/W): ${m.hwRatio}
+- Indeks Walkability: ${m.walkability}%
+      `.trim();
+
+      const systemPrompt = `Anda adalah "Arsitek AI Nusantara", dosen pembimbing dan kritikus studio mata kuliah Perancangan Kota. Gunakan bahasa Indonesia akademis yang komunikatif, ringkas (maksimal 140 kata), terstruktur dengan poin-poin tajam, serta hubungkan parameter spasial pengguna dengan teori Perancangan Kota (Kevin Lynch, Jan Gehl, Iklim Mikro Tropis) dan kearifan lokal Nusantara (Tri Hita Karana & Catus Patha). Akhiri dengan 1 pertanyaan reflektif singkat untuk melatih kemampuan analisis (C4) atau sintesis (C5) mahasiswa.`;
+
+      const apiKey = ""; // Disediakan otomatis oleh runtime Canvas jika tersedia
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: `${spatialContext}\n\nPertanyaan/Instruksi Mahasiswa: ${userQuery}` }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      // Exponential backoff (1s, 2s) lalu fallback cerdas lokal jika offline/tanpa API key di GitHub Pages
+      let responseText = null;
+      const delays = [1000, 2000];
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText) {
+            responseText = candidateText;
+            break;
+          }
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+
+      const loadNode = document.getElementById(loadingId);
+      if (loadNode) loadNode.remove();
+
+      if (!responseText) {
+        responseText = generateLocalSpatialFallback(userQuery, m);
+      }
+
+      appendChatMessage('ai', responseText);
+    }
+
+    /**
+     * Mesin Analisis Spasial Deterministik (Fallback Cerdas saat di-hosting statis tanpa API Key)
+     */
+    function generateLocalSpatialFallback(query, m) {
+      const qLower = query.toLowerCase();
+      const { parahyangan, pawongan, palemahan, density, weather } = cityState;
+
+      if (qLower.includes('pertanyaan') || qLower.includes('quiz') || qLower.includes('uji')) {
+        return `**Pertanyaan Reflektif Studio (C4–C5):**\n\nDengan Rasio Enclosure **H/W = ${m.hwRatio}** dan suhu mikro **${m.deltaT > 0 ? '+' : ''}${m.deltaT}°C**, bagaimana Anda memodifikasi *soft edge* (serambi lantai dasar) dan celah antar-bangunan agar pejalan kaki tetap nyaman pada siang hari tanpa mematikan vitalitas komersial kawasan?`;
+      }
+
+      if (m.harmonyIndex >= 78) {
+        return `**Evaluasi Studio: Harmoni Nusantara Tercapai (${m.harmonyIndex}%)**\n\n• **Catus Patha & Parahyangan (${parahyangan}%):** Sumbu pandang menuju *Pendopo Agung* terbuka jernih sebagai *landmark* orientasi kota (teori Kevin Lynch).\n• **Kenyamanan Skala Manusia (H/W ${m.hwRatio}):** Proporsi tinggi bangunan terhadap lebar ruang publik ideal, diperkuat serambi teduh *Pawongan* (${pawongan}%) dan pendinginan evapotranspirasi kanal *Subak* (${palemahan}%) sebesar **${m.deltaT}°C**.\n\n*Pertanyaan Sintesis:* Jika kepadatan komersial harus dinaikkan menjadi 65%, elemen *Palemahan* mana yang wajib ditingkatkan agar ΔT tetap negatif?`;
+      }
+
+      let issues = [];
+      if (parahyangan < 45) issues.push(`**Terputusnya Poros Parahyangan (${parahyangan}%):** Massa komersial memblokir sumbu pandang ke Pendopo budaya, menghilangkan *legibility* kawasan.`);
+      if (m.hwRatio > 1.1) issues.push(`**Efek Ngarai Jalan (H/W = ${m.hwRatio}):** KLB (${density}%) terlalu tinggi dibanding lebar koridor, memerangkap radiasi panas (**${m.deltaT > 0 ? '+' : ''}${m.deltaT}°C**).`);
+      if (palemahan < 45) issues.push(`**Defisit Ekologis Palemahan (${palemahan}%):** Minimnya kanopi pohon dan kanal retensi *Subak* memicu risiko genangan saat hujan monsun.`);
+
+      return `**Diagnosis Kritis Spasial (Harmoni: ${m.harmonyIndex}%):**\n\n${issues.join('\n')}\n\n**Langkah Sintesis (C5):** Turunkan intensitas KLB di bawah 50%, lebarkan koridor *Pawongan* untuk membentuk *arcade* teduh, dan tingkatkan *Palemahan* di atas 75%.\n\n*Refleksi:* Mengapa penurunan KLB saja tanpa memperlebar *Pawongan* belum cukup menciptakan jalan yang hidup menurut Jan Gehl?`;
+    }
+
+    /**
+     * =========================================================================
+     * BAGIAN L: UTILITAS UI, MISI PEDAGOGIS, SALIN LAPORAN, & UNDUH HTML
+     * =========================================================================
+     */
+    function switchLeftTab(tabName) {
+      const btnCtrl = document.getElementById('tab-btn-controls');
+      const btnMiss = document.getElementById('tab-btn-missions');
+      const viewCtrl = document.getElementById('left-tab-controls');
+      const viewMiss = document.getElementById('left-tab-missions');
+
+      if (tabName === 'controls') {
+        btnCtrl.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 transition';
+        btnMiss.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition flex items-center justify-center gap-1.5';
+        viewCtrl.classList.remove('hidden');
+        viewMiss.classList.add('hidden');
+      } else {
+        btnMiss.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition flex items-center justify-center gap-1.5';
+        btnCtrl.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        viewMiss.classList.remove('hidden');
+        viewCtrl.classList.add('hidden');
+      }
+    }
+
+    function togglePanelMinimize(side) {
+      const body = document.getElementById(`${side}-panel-body`);
+      const chevron = document.getElementById(`${side}-panel-chevron`);
+      if (body.classList.contains('hidden')) {
+        body.classList.remove('hidden');
+        chevron.style.transform = 'rotate(0deg)';
+      } else {
+        body.classList.add('hidden');
+        chevron.style.transform = 'rotate(180deg)';
+      }
+    }
+
+    function completeMission(key, toastMsg) {
+      if (cityState.missions[key]) return;
+      cityState.missions[key] = true;
+
+      const idxMap = { m1_diagnosis: 1, m2_synthesis: 2, m3_vr_eval: 3 };
+      const idx = idxMap[key];
+      const card = document.getElementById(`mission-card-${idx}`);
+      const badge = document.getElementById(`mission-status-${idx}`);
+
+      if (card) card.className = 'studio-glass-light rounded-xl p-3 border-l-4 border-emerald-400 space-y-1.5 bg-emerald-500/10';
+      if (badge) {
+        badge.textContent = 'Tercapai ✓';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 font-bold';
+      }
+
+      const doneCount = Object.values(cityState.missions).filter(Boolean).length;
+      document.getElementById('mission-badge-count').textContent = `${doneCount}/3`;
+      showToast(toastMsg);
+    }
+
+    /**
+     * Menyalin Ringkasan Kuantitatif Rancangan ke Clipboard untuk Laporan PDF
+     */
+    function copyDesignReportToClipboard() {
+      const m = calculateUrbanMetrics();
+      const summary = [
+        '=== RINGKASAN SIMULASI NUSA-KOTA XR (PERANCANGAN KOTA) ===',
+        `1. Poros Parahyangan (Konservasi Visual Catus Patha): ${cityState.parahyangan}%`,
+        `2. Poros Pawongan (Pedestrian, Serambi & Alun-Alun): ${cityState.pawongan}%`,
+        `3. Poros Palemahan (Kanopi Hijau, Subak & Koridor Angin): ${cityState.palemahan}%`,
+        `4. Intensitas Bangunan (KLB): ${cityState.density}% | Iklim: ${cityState.weather.toUpperCase()}`,
+        '--- HASIL EVALUASI KINERJA SPASIAL ---',
+        `• Indeks Harmoni Tri Hita Karana: ${m.harmonyIndex}%`,
+        `• Perubahan Suhu Mikro (ΔT): ${m.deltaT > 0 ? '+' : ''}${m.deltaT}°C`,
+        `• Rasio Enclosure (H/W): ${m.hwRatio}`,
+        `• Indeks Walkability & Ketahanan Banjir: ${m.walkability}%`
+      ].join('\n');
+
+      const tempArea = document.createElement('textarea');
+      tempArea.value = summary;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Data evaluasi rancangan disalin! Siap ditempel ke Laporan PDF.');
+      } catch (err) {
+        showToast('Gagal menyalin otomatis. Silakan salin dari panel metrik.');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    /**
+     * Mengunduh File HTML Mandiri Siap Upload ke GitHub Pages
+     */
+    function downloadStandaloneHTML() {
+      const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File "index.html" diunduh! Siap di-upload ke GitHub Pages.');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('studio-toast');
+      const textEl = document.getElementById('studio-toast-text');
+      textEl.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 3600);
+    }
+
+    // Jalankan inisialisasi setelah seluruh halaman dimuat
+    window.onload = function () {
+      initThreeScene();
+    };
+  </script>
+
+</body></html>
